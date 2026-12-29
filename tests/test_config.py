@@ -44,6 +44,16 @@ def test_shipped_features_and_samples(features, rows):
         check(row, "samples")
 
 
+def test_shipped_tf_datasets(features):
+    with open(REPO / "config/tf_datasets.tsv") as fh:
+        rows = list(csv.DictReader(fh, delimiter="\t"))
+    for row in rows:
+        check(row, "tf_datasets")
+    assert {r["tf"] for r in rows} == set(features["transcription_factors"])
+    # One motif per factor: different motifs have different centres.
+    assert len({(r["tf"], r["jaspar_id"]) for r in rows}) == len({r["tf"] for r in rows})
+
+
 def test_unknown_config_key():
     cfg = load("config/test.yaml") | {"sede": 1}
     with pytest.raises(jsonschema.ValidationError, match="sede"):
@@ -57,7 +67,7 @@ def test_unknown_nested_feature_key(features):
 
 
 @pytest.mark.parametrize("column, value", [
-    ("condition", "helthy"), ("assembly", "GRCh37"), ("md5", "abc"),
+    ("condition", "helthy"), ("assembly", "GRCh37"), ("file_bytes", "abc"),
     ("expected_fragments", "many"), ("source_url", "ftp://x"),
 ])
 def test_bad_sample_values(rows, column, value):

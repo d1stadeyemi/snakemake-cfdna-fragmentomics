@@ -2,6 +2,7 @@
 # Shared setup: validation of config, features and sample sheet; paths.
 # No rules live here.
 # =============================================================================
+import re
 import sys
 from pathlib import Path
 
@@ -38,17 +39,56 @@ except SettingsError as err:
 
 samples = samples.set_index("sample_id", drop=False).loc[SAMPLES]
 
+# ---- transcription factor datasets -------------------------------------------
+tf_datasets = pd.read_csv(config["resources"]["tf_datasets"], sep="\t", dtype=str)
+validate(tf_datasets, schema="../schemas/tf_datasets.schema.yaml")
+if tf_datasets["dataset_id"].duplicated().any():
+    raise WorkflowError("duplicate dataset_id in the transcription factor datasets")
+tf_datasets = tf_datasets.set_index("dataset_id", drop=False)
+
+TF_DATASETS = {}
+for tf in FEATURES["transcription_factors"]:
+    TF_DATASETS[tf] = tf_datasets.index[tf_datasets["tf"] == tf].tolist()
+    if len(TF_DATASETS[tf]) < config["resources"]["tf_min_datasets"]:
+        raise WorkflowError(f"{tf} has fewer datasets than resources.tf_min_datasets")
+tf_datasets = tf_datasets[tf_datasets["tf"].isin(TF_DATASETS)]
+
 # ---- paths -------------------------------------------------------------------
 RUN = config["run_name"]
 RESULTS = f"results/{RUN}"
 LOGS = f"logs/{RUN}"
 BENCH = f"benchmarks/{RUN}"
 
+# Downloads are shared by all runs with the same scope, so they log separately.
+RESOURCES = "resources"
+LOGS_RES = "logs/resources"
+BENCH_RES = "benchmarks/resources"
+
+GENOME = f"{RESOURCES}/genome/genome.fa"
+_contigs = config["scope"]["contigs"]
+SCOPE = "autosomes" if len(_contigs) == 22 else "_".join(_contigs)
+FRAGMENTS = f"{RESOURCES}/fragments/{SCOPE}"
+FETCH = f"{workflow.basedir}/scripts/fetch.sh"
+
+# Local name -> name in Griffin's Ref folder.
+REGION_FILES = {
+    "chrom.sizes": "hg38.standard.chrom.sizes",
+    "excluded.bed": "encode_unified_GRCh38_exclusion_list.bed",
+    "mappable.bed": "k100_minus_exclusion_lists.mappable_regions.hg38.bed",
+}
+
 
 wildcard_constraints:
     sample="|".join(SAMPLES),
+    tf="|".join(TF_DATASETS),
+    dataset="|".join(re.escape(d) for d in tf_datasets.index),
 
 
 # ---- final outputs of each stage, collected by rule all ----------------------
 def run_info_outputs():
     return [f"{RESULTS}/run_info/run_info.json", f"{RESULTS}/run_info/samples.tsv"]
+
+
+def inventory_outputs():
+    names = ["files.tsv", "samples.tsv", "sites.tsv", "checksums.tsv", "summary.txt"]
+    return [f"{RESULTS}/inventory/{n}" for n in names]

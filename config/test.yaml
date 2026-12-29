@@ -2,17 +2,35 @@
 run_name: test
 
 samples: config/samples.tsv
-# One very deep healthy, one shallow healthy and one cancer sample. All three
-# have matching fragment counts on GRCh37 and GRCh38 in FinaleDB.
-sample_subset: [BH01, IH03, IC17]
+# Two healthy samples and one cancer sample. IH02 and IC17 share the same
+# library chemistry (single-stranded); BH01 is double-stranded.
+sample_subset: [BH01, IH02, IC17]
 features: config/features.yaml
 
 assembly: GRCh38
 
 scope:
   contigs: [chr22]
+  fetch: region
+
+resources:
+  # NCBI GRCh38 analysis set without ALT contigs ("chr" names).
+  genome_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.15_GRCh38/seqs_for_alignment_pipelines.ucsc_ids/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna.gz
+  # GENCODE 50 (June 2026), basic set.
+  genes_url: https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_50/gencode.v50.basic.annotation.gtf.gz
+  # Region lists distributed with Griffin, at a fixed commit.
+  regions_url: https://raw.githubusercontent.com/adoebley/Griffin/b624c7a2ea7b8758b6eebd424066c815bfeece61/Ref
+  tf_datasets: config/tf_datasets.tsv
+  tf_min_datasets: 2         # keep sites found in at least this many datasets
+  checksums: config/checksums.tsv
+
+# Samples beyond these limits are flagged, as fractions (0.05 = 5%).
+sample_checks:
+  max_build_difference: 0.05   # fragment count on GRCh38 versus GRCh37
+  max_count_difference: 0.01   # fragments in the file versus reported
 
 seed: 20261229
 
 threads:
   default: 1
+  compress: 4

@@ -1,6 +1,5 @@
 # What is measured, and at which scale. Lengths and distances are in bp, and
-# length ranges include both ends. Published values are starting points here,
-# to be checked against the papers in the stage that first uses them.
+# length ranges include both ends.
 
 fragment_length:
   analysed: [30, 500]            # fragments outside this range are ignored

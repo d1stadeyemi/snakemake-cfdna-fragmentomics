@@ -30,7 +30,32 @@ properties:
         items: {type: string, pattern: "^chr([1-9]|1[0-9]|2[0-2])$"}
         minItems: 1
         uniqueItems: true
-    required: [contigs]
+      fetch:
+        type: string
+        enum: [region, whole]
+        description: Read only these contigs remotely, or download whole files.
+    required: [contigs, fetch]
+  resources:
+    type: object
+    additionalProperties: false
+    properties:
+      genome_url: {type: string, pattern: "^https://"}
+      genes_url: {type: string, pattern: "^https://"}
+      regions_url: {type: string, pattern: "^https://"}
+      tf_datasets: {type: string}
+      tf_min_datasets:
+        type: integer
+        minimum: 1
+        description: Keep a binding site only if this many datasets contain it.
+      checksums: {type: string}
+    required: [genome_url, genes_url, regions_url, tf_datasets, tf_min_datasets, checksums]
+  sample_checks:
+    type: object
+    additionalProperties: false
+    properties:
+      max_build_difference: {type: number, exclusiveMinimum: 0}
+      max_count_difference: {type: number, exclusiveMinimum: 0}
+    required: [max_build_difference, max_count_difference]
   seed:
     type: integer
     minimum: 0
@@ -39,5 +64,7 @@ properties:
     additionalProperties: false
     properties:
       default: {type: integer, minimum: 1}
-    required: [default]
-required: [run_name, samples, sample_subset, features, assembly, scope, seed, threads]
+      compress: {type: integer, minimum: 1}
+    required: [default, compress]
+required: [run_name, samples, sample_subset, features, assembly, scope,
+           resources, sample_checks, seed, threads]

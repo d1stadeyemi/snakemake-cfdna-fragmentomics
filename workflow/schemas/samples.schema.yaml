@@ -6,6 +6,13 @@ properties:
   sample_id:
     type: string
     pattern: "^[A-Za-z0-9_-]+$"
+  donor_id:
+    type: string
+    pattern: "^[A-Za-z0-9_-]+$"
+    description: The person sampled; samples of one donor never get separated in cross-validation.
+  finaledb_id:
+    type: string
+    pattern: "^EE[0-9]+$"
   study:
     type: string
     pattern: "^[A-Za-z0-9_-]+$"
@@ -32,13 +39,17 @@ properties:
   expected_fragments:
     type: string
     pattern: "^[1-9][0-9]*$"
-    description: Count reported by the source; Stage 1 compares it to the file.
+    description: GRCh38 count reported by FinaleDB, compared with the whole file.
+  expected_fragments_hg19:
+    type: string
+    pattern: "^([1-9][0-9]*|NA)$"
+    description: GRCh37 count of the same sample. The two should nearly agree.
+  file_bytes:
+    type: string
+    pattern: "^([1-9][0-9]*|NA)$"
   source_url:
     type: string
     pattern: "^https://"
-  md5:
-    type: string
-    pattern: "^([0-9a-f]{32}|NA)$"
-    description: Checksum, or NA if the source publishes none.
-required: [sample_id, study, condition, cancer_type, library_prep, assembly,
-           file_format, expected_fragments, source_url, md5]
+required: [sample_id, donor_id, finaledb_id, study, condition, cancer_type,
+           library_prep, assembly, file_format, expected_fragments,
+           expected_fragments_hg19, file_bytes, source_url]

@@ -7,6 +7,7 @@
 #   ./run.sh full --slurm         # same, but Snakemake runs in this shell
 #   ./run.sh test --slurm -n      # any extra arguments go straight to snakemake
 #   ./run.sh check                # unit tests and config checks (pytest)
+#   ./run.sh samples              # rebuild config/samples.tsv from FinaleDB
 #
 # --slurm and --submit read your cluster details from hpc.env (git-ignored).
 # Create it once with:  cp hpc.env.example hpc.env  and edit it.
@@ -37,7 +38,7 @@ MINIFORGE="$ENV_DIR/miniforge3"
 ENV_FILE="$REPO/environment.yaml"
 
 usage() {
-    sed -n '3,13p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '3,14p' "$0" | sed 's/^# \{0,1\}//'
     exit 1
 }
 
@@ -50,7 +51,7 @@ shift
 case "$mode" in
     test) configfile="config/test.yaml" ;;
     full) configfile="config/config.yaml" ;;
-    check) configfile="" ;;
+    check|samples) configfile="" ;;
     *) usage ;;
 esac
 
@@ -141,6 +142,8 @@ export PATH="$SMK_ENV/bin:$(dirname "$CONDA"):$PATH"
 # ---- 4. run ------------------------------------------------------------------
 if [[ "$mode" == check ]]; then
     exec python -m pytest -q "$@"
+elif [[ "$mode" == samples ]]; then
+    exec python workflow/scripts/build_samples.py
 fi
 
 if $use_slurm; then
@@ -149,7 +152,7 @@ if $use_slurm; then
         --software-deployment-method conda "${slurm_opts[@]}"
 else
     log "Running $mode locally with ${CORES:-4} cores"
-    exec snakemake "$@" --cores "${CORES:-4}" --configfile "$configfile" \
+    exec snakemake "$@" --cores "${CORES:-4}" --resources downloads=4 --configfile "$configfile" \
         --software-deployment-method conda \
         --printshellcmds --rerun-incomplete
 fi

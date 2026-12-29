@@ -11,8 +11,8 @@ as promoters and transcription factor binding sites, are rich in G and C bases,
 and sequencing is biased by GC content. This project separates the two effects.
 
 This is a reanalysis and methods evaluation on public data, not a new method.
-The repository currently contains the workflow skeleton: configuration,
-validation, provenance and tests. It has no biological results yet.
+The repository currently downloads and checks all data. It has no biological
+results yet.
 
 ## Run it
 
@@ -42,14 +42,32 @@ Any other argument goes to Snakemake, for example `./run.sh test -n` for a dry r
 | `src/cfdnafrag/` | Python package with the analysis code |
 | `tests/` | tests |
 | `results/<run>/run_info/` | code version, settings, samples and seeds of each run |
+| `results/<run>/inventory/` | downloaded files, sample flags and site counts; start with `summary.txt` |
 
 Misspelled or unknown settings stop the run with a message naming the key.
 
 ## Data
 
-Samples come from Snyder et al. 2016 (GEO GSE71378), as fragment coordinate files
-from FinaleDB (Zheng et al. 2020) on GRCh38. The files are downloaded from their
-source and are not redistributed here.
+| Data | Source |
+|---|---|
+| Plasma fragments, deeply sequenced samples | Snyder et al. 2016 (GEO GSE71378), through FinaleDB |
+| Plasma fragments, breast cancer and healthy cohort | Cristiano et al. 2019, through FinaleDB |
+| Genome | GRCh38 analysis set without ALT contigs, NCBI |
+| Gene starts | GENCODE 50, one canonical start per protein-coding gene |
+| Transcription factor sites | UniBind, from ChIP-seq in matching cell types (`config/tf_datasets.tsv`) |
+| Excluded and mappable regions | lists distributed with Griffin (Doebley et al. 2022) |
+
+FinaleDB (Zheng et al. 2020) provides fragment coordinates without sequences, so
+no controlled-access data are needed. Nothing is redistributed here.
+`./run.sh samples` rebuilds the sample sheet from FinaleDB.
+
+**Checks.** Each fragment file must be sorted, fit the GRCh38 chromosome lengths
+and reach the end of every chromosome. Downloads must match the checksums in
+`config/checksums.tsv` where one is recorded. A sample is flagged when its
+fragment counts on the two genome builds disagree, or when its library chemistry
+is unknown. Library chemistry matters because, among the deeply sequenced
+samples, all five cancers are single-stranded libraries while two of the
+healthy samples are double-stranded.
 
 ## References
 
@@ -59,6 +77,11 @@ source and are not redistributed here.
   fragmentation patterns. Bioinformatics, 2020. doi:10.1093/bioinformatics/btaa999
 - Cristiano S et al. Genome-wide cell-free DNA fragmentation in patients with
   cancer. Nature, 2019. doi:10.1038/s41586-019-1272-6
+
+- Doebley AL et al. A framework for clinical cancer subtyping from nucleosome
+  profiling of cell-free DNA. Nature Communications, 2022.
+  doi:10.1038/s41467-022-35076-w
+- UniBind (unibind.uio.no), GENCODE (gencodegenes.org).
 
 ## License
 

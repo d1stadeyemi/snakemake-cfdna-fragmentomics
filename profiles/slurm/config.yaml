@@ -16,4 +16,6 @@ default-resources:
 latency-wait: 60          # shared filesystems can be slow to show new files
 rerun-incomplete: true
 printshellcmds: true
+resources:
+  - downloads=8           # downloads running at once, to be polite to the servers
 retries: 1                # one automatic retry for transient node failures

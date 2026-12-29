@@ -1,10 +1,10 @@
-sample_id	study	condition	cancer_type	library_prep	assembly	file_format	expected_fragments	source_url	md5
-BH01	snyder2016	healthy	none	unknown	GRCh38	finaledb_frag	1060601724	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86217/hg38/EE86217.hg38.frag.tsv.bgz	NA
-IH01	snyder2016	healthy	none	unknown	GRCh38	finaledb_frag	966529682	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86274/hg38/EE86274.hg38.frag.tsv.bgz	NA
-IH02	snyder2016	healthy	none	unknown	GRCh38	finaledb_frag	456742601	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86275/hg38/EE86275.hg38.frag.tsv.bgz	NA
-IH03	snyder2016	healthy	none	unknown	GRCh38	finaledb_frag	34496122	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86276/hg38/EE86276.hg38.frag.tsv.bgz	NA
-IC15	snyder2016	cancer	lung	unknown	GRCh38	finaledb_frag	581875986	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86238/hg38/EE86238.hg38.frag.tsv.bgz	NA
-IC17	snyder2016	cancer	liver	unknown	GRCh38	finaledb_frag	749595854	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86240/hg38/EE86240.hg38.frag.tsv.bgz	NA
-IC20	snyder2016	cancer	lung	unknown	GRCh38	finaledb_frag	440690024	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86243/hg38/EE86243.hg38.frag.tsv.bgz	NA
-IC35	snyder2016	cancer	breast	unknown	GRCh38	finaledb_frag	196226869	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86257/hg38/EE86257.hg38.frag.tsv.bgz	NA
-IC37	snyder2016	cancer	colorectal	unknown	GRCh38	finaledb_frag	373699863	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86259/hg38/EE86259.hg38.frag.tsv.bgz	NA
+sample_id	donor_id	finaledb_id	study	condition	cancer_type	library_prep	assembly	file_format	expected_fragments	expected_fragments_hg19	file_bytes	source_url
+BH01	BH01	EE86217	snyder2016	healthy	none	double_stranded	GRCh38	finaledb_frag	1060601724	1039532678	NA	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86217/hg38/EE86217.hg38.frag.tsv.bgz
+IH01	IH01	EE86274	snyder2016	healthy	none	double_stranded	GRCh38	finaledb_frag	966529682	803531891	NA	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86274/hg38/EE86274.hg38.frag.tsv.bgz
+IH02	IH02	EE86275	snyder2016	healthy	none	single_stranded	GRCh38	finaledb_frag	456742601	474333102	NA	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86275/hg38/EE86275.hg38.frag.tsv.bgz
+IH03	IH03	EE86276	snyder2016	healthy	none	unknown	GRCh38	finaledb_frag	34496122	33708223	NA	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86276/hg38/EE86276.hg38.frag.tsv.bgz
+IC15	IC15	EE86238	snyder2016	cancer	lung	single_stranded	GRCh38	finaledb_frag	581875986	601312514	NA	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86238/hg38/EE86238.hg38.frag.tsv.bgz
+IC17	IC17	EE86240	snyder2016	cancer	liver	single_stranded	GRCh38	finaledb_frag	749595854	731108912	NA	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86240/hg38/EE86240.hg38.frag.tsv.bgz
+IC20	IC20	EE86243	snyder2016	cancer	lung	single_stranded	GRCh38	finaledb_frag	440690024	431420845	NA	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86243/hg38/EE86243.hg38.frag.tsv.bgz
+IC35	IC35	EE86257	snyder2016	cancer	breast	single_stranded	GRCh38	finaledb_frag	196226869	381622556	NA	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86257/hg38/EE86257.hg38.frag.tsv.bgz
+IC37	IC37	EE86259	snyder2016	cancer	colorectal	single_stranded	GRCh38	finaledb_frag	373699863	757773155	NA	https://s3.us-east-2.amazonaws.com/finaledb.epifluidlab.cchmc.org/entries/EE86259/hg38/EE86259.hg38.frag.tsv.bgz

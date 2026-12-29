@@ -20,6 +20,9 @@ if not config:
 
 include: "rules/common.smk"
 include: "rules/run_info.smk"
+include: "rules/resources.smk"
+include: "rules/fragments.smk"
+include: "rules/inventory.smk"
 
 
 # Each stage appends its final outputs here.
@@ -27,3 +30,4 @@ rule all:
     default_target: True
     input:
         run_info_outputs(),
+        inventory_outputs(),

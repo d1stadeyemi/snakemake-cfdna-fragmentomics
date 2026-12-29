@@ -1,0 +1,12 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+description: One row of config/tf_datasets.tsv (every value is read as text)
+type: object
+additionalProperties: false
+properties:
+  tf: {type: string, pattern: "^[A-Z0-9-]+$"}
+  cell_group: {type: string, pattern: "^[a-z0-9_]+$"}
+  dataset_id: {type: string, pattern: "^[A-Za-z0-9_.-]+$"}
+  jaspar_id: {type: string, pattern: "^MA[0-9]{4}[.][0-9]+$"}
+  expected_sites: {type: string, pattern: "^[1-9][0-9]*$"}
+  bed_url: {type: string, pattern: "^https://.*[.]bed$"}
+required: [tf, cell_group, dataset_id, jaspar_id, expected_sites, bed_url]
