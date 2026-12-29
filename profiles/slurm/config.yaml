@@ -10,7 +10,7 @@ software-deployment-method:
 default-resources:
   slurm_account: "'$HPC_ACCOUNT'"
   slurm_partition: "'$HPC_PARTITION'"
-  runtime: 60                          # minutes; heavy rules set their own
+  runtime: "60m"                       # the unit matters: a bare 60 here means seconds
   mem_mb: 4000
 
 latency-wait: 60          # shared filesystems can be slow to show new files
@@ -19,3 +19,4 @@ printshellcmds: true
 resources:
   - downloads=8           # downloads running at once, to be polite to the servers
 retries: 1                # one automatic retry for transient node failures
+keep-going: true          # one failed download does not stop the others
