@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cfdnafrag"
+version = "0.1.0"
+description = "Cell-free DNA fragmentation features, GC correction and artifact analysis"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Muhammad Ajagbe"}]
+requires-python = ">=3.10"
+dependencies = ["pyyaml>=6"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "jsonschema>=4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

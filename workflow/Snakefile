@@ -1,0 +1,29 @@
+# =============================================================================
+# Chromatin state and transcription factor activity from cell-free DNA
+# fragmentation, and how much of the signal survives artifact correction.
+#
+# Run through ./run.sh (recommended), or directly:
+#   snakemake --cores 4 --configfile config/test.yaml --sdm conda
+# =============================================================================
+from snakemake.utils import min_version
+
+min_version("9.0")
+
+# No default configfile on purpose: test and full configs must never be merged
+# by accident, so one of them has to be given with --configfile.
+if not config:
+    raise WorkflowError(
+        "No config loaded. Use ./run.sh test|full, or pass "
+        "--configfile config/test.yaml (or config/config.yaml)."
+    )
+
+
+include: "rules/common.smk"
+include: "rules/run_info.smk"
+
+
+# Each stage appends its final outputs here.
+rule all:
+    default_target: True
+    input:
+        run_info_outputs(),

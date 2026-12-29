@@ -1,0 +1,18 @@
+# Test run: one chromosome, three samples. Use with ./run.sh test
+run_name: test
+
+samples: config/samples.tsv
+# One very deep healthy, one shallow healthy and one cancer sample. All three
+# have matching fragment counts on GRCh37 and GRCh38 in FinaleDB.
+sample_subset: [BH01, IH03, IC17]
+features: config/features.yaml
+
+assembly: GRCh38
+
+scope:
+  contigs: [chr22]
+
+seed: 20261229
+
+threads:
+  default: 1

@@ -1,0 +1,92 @@
+"""The shipped configs are valid, and common mistakes are caught."""
+import csv
+from pathlib import Path
+
+import jsonschema
+import pytest
+import yaml
+
+from cfdnafrag.settings import SettingsError, check_features, select_samples
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def load(path):
+    return yaml.safe_load((REPO / path).read_text())
+
+
+def check(data, name):
+    jsonschema.validate(data, load(f"workflow/schemas/{name}.schema.yaml"))
+
+
+@pytest.fixture
+def features():
+    return load("config/features.yaml")
+
+
+@pytest.fixture
+def rows():
+    with open(REPO / "config/samples.tsv") as fh:
+        return list(csv.DictReader(fh, delimiter="\t"))
+
+
+@pytest.mark.parametrize("name", ["config", "test"])
+def test_shipped_configs(name, rows):
+    cfg = load(f"config/{name}.yaml")
+    check(cfg, "config")
+    assert select_samples([r["sample_id"] for r in rows], cfg["sample_subset"])
+
+
+def test_shipped_features_and_samples(features, rows):
+    check(features, "features")
+    check_features(features)
+    for row in rows:
+        check(row, "samples")
+
+
+def test_unknown_config_key():
+    cfg = load("config/test.yaml") | {"sede": 1}
+    with pytest.raises(jsonschema.ValidationError, match="sede"):
+        check(cfg, "config")
+
+
+def test_unknown_nested_feature_key(features):
+    features["wps"]["long"]["windw"] = features["wps"]["long"].pop("window")
+    with pytest.raises(jsonschema.ValidationError, match="windw"):
+        check(features, "features")
+
+
+@pytest.mark.parametrize("column, value", [
+    ("condition", "helthy"), ("assembly", "GRCh37"), ("md5", "abc"),
+    ("expected_fragments", "many"), ("source_url", "ftp://x"),
+])
+def test_bad_sample_values(rows, column, value):
+    with pytest.raises(jsonschema.ValidationError):
+        check(rows[0] | {column: value}, "samples")
+
+
+def test_reversed_range(features):
+    features["short_long_ratio"]["short"] = [150, 100]
+    with pytest.raises(SettingsError, match="low to high"):
+        check_features(features)
+
+
+def test_range_outside_analysed(features):
+    features["wps"]["short"]["fragment"] = [10, 80]
+    with pytest.raises(SettingsError, match="outside"):
+        check_features(features)
+
+
+def test_overlapping_length_classes(features):
+    features["short_long_ratio"]["long"] = [150, 220]
+    with pytest.raises(SettingsError, match="overlap"):
+        check_features(features)
+
+
+def test_select_samples():
+    assert select_samples(["a", "b", "c"], []) == ["a", "b", "c"]
+    assert select_samples(["a", "b", "c"], ["c", "a"]) == ["a", "c"]
+    with pytest.raises(SettingsError, match="not in the sheet"):
+        select_samples(["a"], ["z"])
+    with pytest.raises(SettingsError, match="duplicate"):
+        select_samples(["a", "a"], [])

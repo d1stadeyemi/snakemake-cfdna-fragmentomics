@@ -1,0 +1,43 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+description: Pipeline configuration (config/config.yaml, config/test.yaml)
+type: object
+additionalProperties: false  # catches typos; each stage extends this schema
+properties:
+  run_name:
+    type: string
+    pattern: "^[A-Za-z0-9_-]+$"
+    description: Results go to results/<run_name>, so test and full never collide.
+  samples:
+    type: string
+    description: Path to the sample sheet (TSV).
+  sample_subset:
+    type: array
+    items: {type: string}
+    uniqueItems: true
+    description: sample_id values to use; an empty list means all.
+  features:
+    type: string
+    description: Path to the feature definitions (YAML).
+  assembly:
+    type: string
+    enum: [GRCh38]
+  scope:
+    type: object
+    additionalProperties: false
+    properties:
+      contigs:
+        type: array
+        items: {type: string, pattern: "^chr([1-9]|1[0-9]|2[0-2])$"}
+        minItems: 1
+        uniqueItems: true
+    required: [contigs]
+  seed:
+    type: integer
+    minimum: 0
+  threads:
+    type: object
+    additionalProperties: false
+    properties:
+      default: {type: integer, minimum: 1}
+    required: [default]
+required: [run_name, samples, sample_subset, features, assembly, scope, seed, threads]

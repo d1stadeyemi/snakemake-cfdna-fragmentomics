@@ -1,0 +1,28 @@
+# What is measured, and at which scale. Lengths and distances are in bp, and
+# length ranges include both ends. Published values are starting points here,
+# to be checked against the papers in the stage that first uses them.
+
+fragment_length:
+  analysed: [30, 500]            # fragments outside this range are ignored
+  mononucleosome: [120, 180]     # about one nucleosome plus linker
+
+# Short-to-long fragment ratio in large bins (Cristiano et al. 2019, DELFI).
+short_long_ratio:
+  short: [100, 150]
+  long: [151, 220]
+  bin_size: 5000000
+
+# Windowed protection score (Snyder et al. 2016). "long" tracks nucleosomes,
+# "short" tracks the smaller footprints left by transcription factors.
+wps:
+  long: {fragment: [120, 180], window: 120}
+  short: {fragment: [35, 80], window: 16}
+
+# Average coverage around sites: distance shown on each side, and bin width.
+profiles:
+  flank: 1000
+  bin_size: 15
+
+# SPI1 to CEBPB: expected in blood cells. FOXA1 to GRHL2: breast epithelium, so they
+# should be weak in healthy plasma. CTCF is active in most tissues.
+transcription_factors: [SPI1, GATA1, RUNX1, CEBPB, CTCF, FOXA1, ESR1, GRHL2]

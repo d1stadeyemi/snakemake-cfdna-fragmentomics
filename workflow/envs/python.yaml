@@ -1,0 +1,6 @@
+# Python for the cfdnafrag package. Extended as later stages need more.
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12

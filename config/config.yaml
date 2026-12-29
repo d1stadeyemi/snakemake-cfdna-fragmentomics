@@ -1,0 +1,19 @@
+# Full run: every sample in the sheet, all autosomes. Use with ./run.sh full
+run_name: full
+
+samples: config/samples.tsv
+sample_subset: []          # empty = use every sample in the sheet
+features: config/features.yaml
+
+assembly: GRCh38           # one build throughout; nothing is lifted over
+
+scope:
+  # Autosomes only: sex chromosomes differ in copy number between samples.
+  contigs: [chr1, chr2, chr3, chr4, chr5, chr6, chr7, chr8, chr9, chr10, chr11,
+            chr12, chr13, chr14, chr15, chr16, chr17, chr18, chr19, chr20,
+            chr21, chr22]
+
+seed: 20261229             # every random step derives its own seed from this
+
+threads:
+  default: 1

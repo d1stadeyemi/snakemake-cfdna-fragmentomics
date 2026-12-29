@@ -1,0 +1,45 @@
+"""Checks on settings that a JSON schema cannot express."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from typing import Any
+
+
+class SettingsError(ValueError):
+    """A setting is well formed but makes no sense."""
+
+
+def check_features(features: Mapping[str, Any]) -> None:
+    """Raise SettingsError if a length range is reversed or falls outside
+    the analysed range, or if the short and long classes overlap."""
+    lo, hi = features["fragment_length"]["analysed"]
+    ranges = {
+        "fragment_length.analysed": (lo, hi),
+        "fragment_length.mononucleosome": features["fragment_length"]["mononucleosome"],
+        "short_long_ratio.short": features["short_long_ratio"]["short"],
+        "short_long_ratio.long": features["short_long_ratio"]["long"],
+        "wps.long.fragment": features["wps"]["long"]["fragment"],
+        "wps.short.fragment": features["wps"]["short"]["fragment"],
+    }
+    for name, (start, end) in ranges.items():
+        if start >= end:
+            raise SettingsError(f"{name}: [{start}, {end}] must run from low to high")
+        if start < lo or end > hi:
+            raise SettingsError(
+                f"{name}: [{start}, {end}] lies outside fragment_length.analysed [{lo}, {hi}]"
+            )
+    if features["short_long_ratio"]["short"][1] >= features["short_long_ratio"]["long"][0]:
+        raise SettingsError("short_long_ratio: the short and long ranges overlap")
+
+
+def select_samples(sample_ids: Iterable[str], subset: Iterable[str]) -> list[str]:
+    """Sample IDs to analyse, in sheet order. An empty subset means all."""
+    ids, wanted = list(sample_ids), set(subset)
+    duplicated = sorted({s for s in ids if ids.count(s) > 1})
+    if duplicated:
+        raise SettingsError(f"duplicate sample_id in the sample sheet: {duplicated}")
+    unknown = sorted(wanted - set(ids))
+    if unknown:
+        raise SettingsError(f"sample_subset names samples not in the sheet: {unknown}")
+    return [s for s in ids if not wanted or s in wanted]

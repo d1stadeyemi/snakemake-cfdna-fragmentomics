@@ -1,0 +1,32 @@
+# pipeline outputs and downloads
+results/
+resources
+logs/
+benchmarks/
+.snakemake/
+
+# environments created by run.sh
+.env
+
+# your own cluster details (template: hpc.env.example)
+hpc.env
+
+# one-time data access checks, not part of the pipeline
+preflight.sh
+preflight.log
+preflight_data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# archives and editors
+*.tar.gz
+.vscode/
+.idea/
+.DS_Store
+slurm-*.out

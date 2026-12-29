@@ -1,0 +1,53 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+description: Feature definitions (config/features.yaml)
+type: object
+additionalProperties: false
+$defs:
+  range:
+    type: array
+    items: {type: integer, minimum: 1}
+    minItems: 2
+    maxItems: 2
+  wps_track:
+    type: object
+    additionalProperties: false
+    properties:
+      fragment: {$ref: "#/$defs/range"}
+      window: {type: integer, minimum: 2}
+    required: [fragment, window]
+properties:
+  fragment_length:
+    type: object
+    additionalProperties: false
+    properties:
+      analysed: {$ref: "#/$defs/range"}
+      mononucleosome: {$ref: "#/$defs/range"}
+    required: [analysed, mononucleosome]
+  short_long_ratio:
+    type: object
+    additionalProperties: false
+    properties:
+      short: {$ref: "#/$defs/range"}
+      long: {$ref: "#/$defs/range"}
+      bin_size: {type: integer, minimum: 1000}
+    required: [short, long, bin_size]
+  wps:
+    type: object
+    additionalProperties: false
+    properties:
+      long: {$ref: "#/$defs/wps_track"}
+      short: {$ref: "#/$defs/wps_track"}
+    required: [long, short]
+  profiles:
+    type: object
+    additionalProperties: false
+    properties:
+      flank: {type: integer, minimum: 100}
+      bin_size: {type: integer, minimum: 1}
+    required: [flank, bin_size]
+  transcription_factors:
+    type: array
+    items: {type: string, pattern: "^[A-Z0-9-]+$"}
+    minItems: 1
+    uniqueItems: true
+required: [fragment_length, short_long_ratio, wps, profiles, transcription_factors]
