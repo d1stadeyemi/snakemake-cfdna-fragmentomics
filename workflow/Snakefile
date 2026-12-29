@@ -23,6 +23,7 @@ include: "rules/run_info.smk"
 include: "rules/resources.smk"
 include: "rules/fragments.smk"
 include: "rules/inventory.smk"
+include: "rules/fragment_qc.smk"
 
 
 # Each stage appends its final outputs here.
@@ -31,3 +32,4 @@ rule all:
     input:
         run_info_outputs(),
         inventory_outputs(),
+        fragment_qc_outputs(),

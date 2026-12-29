@@ -1,9 +1,14 @@
 # What is measured, and at which scale. Lengths and distances are in bp, and
 # length ranges include both ends.
 
+# Fragments below this mapping quality could come from several places in the
+# genome. FinaleDB files still contain them, so every stage filters here.
+min_mapq: 30
+
 fragment_length:
   analysed: [30, 500]            # fragments outside this range are ignored
   mononucleosome: [120, 180]     # about one nucleosome plus linker
+  very_short: [30, 80]           # shorter than any DNA wrapped on a full nucleosome
 
 # Short-to-long fragment ratio in large bins (Cristiano et al. 2019, DELFI).
 short_long_ratio:
@@ -16,6 +21,10 @@ short_long_ratio:
 wps:
   long: {fragment: [120, 180], window: 120}
   short: {fragment: [35, 80], window: 16}
+
+# Bins in which short and long fragments are counted; 5 Mb bins and GC
+# correction are built from these.
+count_bin_size: 100000
 
 # Average coverage around sites: distance shown on each side, and bin width.
 profiles:

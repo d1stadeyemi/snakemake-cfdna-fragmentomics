@@ -4,6 +4,7 @@ run_name: full
 samples: config/samples.tsv
 sample_subset: []          # empty = use every sample in the sheet
 features: config/features.yaml
+qc_limits: config/qc.yaml
 
 assembly: GRCh38           # one build throughout; nothing is lifted over
 

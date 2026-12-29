@@ -1,0 +1,8 @@
+# Numerical analysis and figures.
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - numpy=2
+  - matplotlib-base=3.11

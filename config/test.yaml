@@ -6,6 +6,7 @@ samples: config/samples.tsv
 # library chemistry (single-stranded); BH01 is double-stranded.
 sample_subset: [BH01, IH02, IC17]
 features: config/features.yaml
+qc_limits: config/qc.yaml
 
 assembly: GRCh38
 

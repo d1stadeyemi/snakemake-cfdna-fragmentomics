@@ -62,12 +62,15 @@ def to_row(entry, study, library):
 
 def main():
     # Publication 1 is Snyder et al. 2016 and 8 is Cristiano et al. 2019.
-    snyder = [e for e in query(publication=1) if e["sample"]["name"] in SNYDER]
+    # Some entries have no sample record, so their disease is unknown.
+    first, second = query(publication=1), query(publication=8)
+    anonymous = [f"EE{e['id']}" for e in first + second if not e.get("sample")]
+    snyder = [e for e in first if e.get("sample") and e["sample"]["name"] in SNYDER]
     missing = set(SNYDER) - {e["sample"]["name"] for e in snyder}
     if missing:
         sys.exit(f"not found in FinaleDB: {sorted(missing)}")
-    cristiano = [e for e in query(publication=8)
-                 if e["sample"]["disease"] in ("Healthy", "Breast cancer")
+    cristiano = [e for e in second
+                 if e.get("sample") and e["sample"]["disease"] in ("Healthy", "Breast cancer")
                  and e["sample"]["tissue"] == "blood plasma" and e["assay"] == "WGS"]
     if not cristiano:
         sys.exit("no entries for Cristiano et al. 2019: has the API changed?")
@@ -98,6 +101,7 @@ def main():
         print(f"  {study:14} {cancer:12} {n}")
     print(f"  total download {sum(r['file_bytes'] for r in rows) / 1e9:.1f} GB")
     print(f"  donors with more than one sample: {sum(n > 1 for n in repeats.values())}")
+    print(f"  left out (no sample record): {len(anonymous)} {anonymous[:10]}")
     print(f"  skipped (no single GRCh38 fragment file or count): {len(skipped)} {skipped[:10]}")
 
 

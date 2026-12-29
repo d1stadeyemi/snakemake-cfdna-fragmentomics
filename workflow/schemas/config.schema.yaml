@@ -18,6 +18,9 @@ properties:
   features:
     type: string
     description: Path to the feature definitions (YAML).
+  qc_limits:
+    type: string
+    description: Path to the quality limits (YAML).
   assembly:
     type: string
     enum: [GRCh38]
@@ -66,5 +69,5 @@ properties:
       default: {type: integer, minimum: 1}
       compress: {type: integer, minimum: 1}
     required: [default, compress]
-required: [run_name, samples, sample_subset, features, assembly, scope,
+required: [run_name, samples, sample_subset, features, qc_limits, assembly, scope,
            resources, sample_checks, seed, threads]

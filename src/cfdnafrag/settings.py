@@ -17,6 +17,7 @@ def check_features(features: Mapping[str, Any]) -> None:
     ranges = {
         "fragment_length.analysed": (lo, hi),
         "fragment_length.mononucleosome": features["fragment_length"]["mononucleosome"],
+        "fragment_length.very_short": features["fragment_length"]["very_short"],
         "short_long_ratio.short": features["short_long_ratio"]["short"],
         "short_long_ratio.long": features["short_long_ratio"]["long"],
         "wps.long.fragment": features["wps"]["long"]["fragment"],
@@ -31,6 +32,17 @@ def check_features(features: Mapping[str, Any]) -> None:
             )
     if features["short_long_ratio"]["short"][1] >= features["short_long_ratio"]["long"][0]:
         raise SettingsError("short_long_ratio: the short and long ranges overlap")
+    if features["short_long_ratio"]["bin_size"] % features["count_bin_size"]:
+        raise SettingsError("short_long_ratio.bin_size must be a multiple of count_bin_size")
+
+
+def check_qc_limits(limits: Mapping[str, Any]) -> None:
+    """Raise SettingsError unless each warn range lies within its fail range."""
+    for group, metrics in limits.items():
+        for metric, m in metrics.items():
+            (wlo, whi), (flo, fhi) = m["warn"], m["fail"]
+            if not flo <= wlo < whi <= fhi:
+                raise SettingsError(f"qc {group}.{metric}: warn {m['warn']} must lie within fail {m['fail']}")
 
 
 def select_samples(sample_ids: Iterable[str], subset: Iterable[str]) -> list[str]:

@@ -15,7 +15,7 @@ SRC = str(REPO / "src")
 sys.path.insert(0, SRC)
 
 from cfdnafrag.provenance import code_version
-from cfdnafrag.settings import SettingsError, check_features, select_samples
+from cfdnafrag.settings import SettingsError, check_features, check_qc_limits, select_samples
 
 # ---- config and features -----------------------------------------------------
 validate(config, schema="../schemas/config.schema.yaml")
@@ -23,6 +23,10 @@ validate(config, schema="../schemas/config.schema.yaml")
 with open(config["features"]) as fh:
     FEATURES = yaml.safe_load(fh)
 validate(FEATURES, schema="../schemas/features.schema.yaml")
+
+with open(config["qc_limits"]) as fh:
+    QC_LIMITS = yaml.safe_load(fh)
+validate(QC_LIMITS, schema="../schemas/qc.schema.yaml")
 
 # ---- sample sheet ------------------------------------------------------------
 # keep_default_na=False: "NA" and "none" are real values in this sheet.
@@ -33,6 +37,7 @@ validate(samples, schema="../schemas/samples.schema.yaml")
 
 try:
     check_features(FEATURES)
+    check_qc_limits(QC_LIMITS)
     SAMPLES = select_samples(samples["sample_id"], config["sample_subset"])
 except SettingsError as err:
     raise WorkflowError(f"Invalid settings: {err}")
@@ -78,6 +83,11 @@ REGION_FILES = {
 }
 
 
+def as_text(values):
+    """[100, 150] -> "100,150", for passing lists to awk."""
+    return ",".join(map(str, values))
+
+
 wildcard_constraints:
     sample="|".join(SAMPLES),
     tf="|".join(TF_DATASETS),
@@ -92,3 +102,7 @@ def run_info_outputs():
 def inventory_outputs():
     names = ["files.tsv", "samples.tsv", "sites.tsv", "checksums.tsv", "summary.txt"]
     return [f"{RESULTS}/inventory/{n}" for n in names]
+
+
+def fragment_qc_outputs():
+    return [f"{RESULTS}/fragment_qc/{n}" for n in ["qc.tsv", "summary.txt", "fragment_lengths.png"]]

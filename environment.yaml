@@ -13,5 +13,7 @@ dependencies:
   - pandas>=2.2,<3
   - pyyaml>=6
   - jsonschema>=4
+  - numpy=2            # unit tests of the analysis code
+  - matplotlib-base=3.11
   - git                # records the code version on every node, including SLURM
   - pytest>=8          # ./run.sh check

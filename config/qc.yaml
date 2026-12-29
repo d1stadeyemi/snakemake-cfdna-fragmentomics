@@ -1,0 +1,22 @@
+# Accepted range [low, high] for each metric. Outside "warn" gives a warning,
+# outside "fail" a failure. Fixed before the full cohort was seen; they catch
+# broken samples and are not meant to select "good looking" ones.
+#
+# Shares are fractions (0.25 = 25%). The 10 bp pattern is reported, not judged.
+
+any_library:
+  mean_coverage:         {warn: [1.0, 1000], fail: [0.5, 1000]}
+  low_mapq:              {warn: [0, 0.25], fail: [0, 0.40]}
+  outside_length_range:  {warn: [0, 0.05], fail: [0, 0.20]}
+
+# Conventional kits: one clear peak near 167 bp and few very short fragments.
+double_stranded:
+  modal_length:    {warn: [160, 172], fail: [140, 190]}
+  mononucleosome:  {warn: [0.50, 1], fail: [0.30, 1]}
+  very_short:      {warn: [0, 0.05], fail: [0, 0.15]}
+
+# Single-stranded kits also recover short and nicked fragments.
+single_stranded:
+  modal_length:    {warn: [155, 172], fail: [130, 190]}
+  mononucleosome:  {warn: [0.35, 1], fail: [0.20, 1]}
+  very_short:      {warn: [0, 0.25], fail: [0, 0.40]}

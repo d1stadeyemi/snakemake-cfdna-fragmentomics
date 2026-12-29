@@ -16,13 +16,16 @@ $defs:
       window: {type: integer, minimum: 2}
     required: [fragment, window]
 properties:
+  min_mapq: {type: integer, minimum: 0, maximum: 60}
+  count_bin_size: {type: integer, minimum: 1000}
   fragment_length:
     type: object
     additionalProperties: false
     properties:
       analysed: {$ref: "#/$defs/range"}
       mononucleosome: {$ref: "#/$defs/range"}
-    required: [analysed, mononucleosome]
+      very_short: {$ref: "#/$defs/range"}
+    required: [analysed, mononucleosome, very_short]
   short_long_ratio:
     type: object
     additionalProperties: false
@@ -50,4 +53,4 @@ properties:
     items: {type: string, pattern: "^[A-Z0-9-]+$"}
     minItems: 1
     uniqueItems: true
-required: [fragment_length, short_long_ratio, wps, profiles, transcription_factors]
+required: [min_mapq, count_bin_size, fragment_length, short_long_ratio, wps, profiles, transcription_factors]

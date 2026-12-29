@@ -6,7 +6,7 @@ import jsonschema
 import pytest
 import yaml
 
-from cfdnafrag.settings import SettingsError, check_features, select_samples
+from cfdnafrag.settings import SettingsError, check_features, check_qc_limits, select_samples
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -52,6 +52,15 @@ def test_shipped_tf_datasets(features):
     assert {r["tf"] for r in rows} == set(features["transcription_factors"])
     # One motif per factor: different motifs have different centres.
     assert len({(r["tf"], r["jaspar_id"]) for r in rows}) == len({r["tf"] for r in rows})
+
+
+def test_shipped_qc_limits():
+    limits = load("config/qc.yaml")
+    check(limits, "qc")
+    check_qc_limits(limits)
+    limits["any_library"]["low_mapq"]["warn"] = [0, 0.9]
+    with pytest.raises(SettingsError, match="low_mapq"):
+        check_qc_limits(limits)
 
 
 def test_unknown_config_key():

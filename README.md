@@ -11,8 +11,8 @@ as promoters and transcription factor binding sites, are rich in G and C bases,
 and sequencing is biased by GC content. This project separates the two effects.
 
 This is a reanalysis and methods evaluation on public data, not a new method.
-The repository currently downloads and checks all data. It has no biological
-results yet.
+The repository currently downloads and checks all data and measures fragment
+quality. It has no biological results yet.
 
 ## Run it
 
@@ -42,6 +42,7 @@ Any other argument goes to Snakemake, for example `./run.sh test -n` for a dry r
 | `src/cfdnafrag/` | Python package with the analysis code |
 | `tests/` | tests |
 | `results/<run>/run_info/` | code version, settings, samples and seeds of each run |
+| `results/<run>/fragment_qc/` | quality table with pass, warn or fail, and the fragment length figure |
 | `results/<run>/inventory/` | downloaded files, sample flags and site counts; start with `summary.txt` |
 
 Misspelled or unknown settings stop the run with a message naming the key.
@@ -68,6 +69,12 @@ fragment counts on the two genome builds disagree, or when its library chemistry
 is unknown. Library chemistry matters because, among the deeply sequenced
 samples, all five cancers are single-stranded libraries while two of the
 healthy samples are double-stranded.
+
+**Fragment quality.** FinaleDB files still contain fragments with low mapping
+quality, which may belong elsewhere in the genome. Every analysis uses only
+fragments with mapping quality of at least 30. Samples are judged against the
+limits in `config/qc.yaml`, which differ between the two library types.
+Duplication cannot be measured, because FinaleDB removed duplicates.
 
 ## References
 
