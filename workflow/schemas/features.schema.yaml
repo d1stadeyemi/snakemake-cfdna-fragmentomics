@@ -26,6 +26,18 @@ properties:
       mononucleosome: {$ref: "#/$defs/range"}
       very_short: {$ref: "#/$defs/range"}
     required: [analysed, mononucleosome, very_short]
+  gc_correction:
+    type: object
+    additionalProperties: false
+    properties:
+      lengths: {$ref: "#/$defs/range"}
+      expected_step: {type: integer, minimum: 1}
+      smooth_length: {type: integer, minimum: 0}
+      smooth_gc: {type: number, minimum: 0, maximum: 0.1}
+      prior_count: {type: number, exclusiveMinimum: 0}
+      max_weight: {type: number, minimum: 1}
+      min_bin_mappable: {type: number, minimum: 0, maximum: 1}
+    required: [lengths, expected_step, smooth_length, smooth_gc, prior_count, max_weight, min_bin_mappable]
   short_long_ratio:
     type: object
     additionalProperties: false
@@ -53,4 +65,4 @@ properties:
     items: {type: string, pattern: "^[A-Z0-9-]+$"}
     minItems: 1
     uniqueItems: true
-required: [min_mapq, count_bin_size, fragment_length, short_long_ratio, wps, profiles, transcription_factors]
+required: [min_mapq, count_bin_size, fragment_length, gc_correction, short_long_ratio, wps, profiles, transcription_factors]

@@ -79,3 +79,49 @@ def fragment_lengths(
     fig.legend(handles=handles, loc="outside lower center", ncols=len(handles))
     fig.savefig(path)
     plt.close(fig)
+
+
+def gc_bias(
+    samples: Sequence[Mapping[str, object]], curves: Mapping[str, np.ndarray], path: str | Path
+) -> None:
+    """Bias curves (top), and how much bin coverage follows GC before and after
+    correction (bottom), one column per library type."""
+    use_style()
+    kinds = [k for k in LIBRARIES if any(s["library_prep"] == k for s in samples)]
+    fig, axes = plt.subplots(
+        2, len(kinds), figsize=(3.7 * len(kinds) + 0.5, 5.8), sharey="row", squeeze=False,
+        layout="constrained",
+    )
+    percent = np.arange(101)
+    for col, kind in enumerate(kinds):
+        members = [s for s in samples if s["library_prep"] == kind]
+        few = len(members) <= 6
+        top, bottom = axes[:, col]
+        top.axhline(1, color="0.8", lw=0.8, zorder=0)
+        for s in members:
+            colour, dash = CONDITIONS[s["condition"]]
+            style = {"color": colour, "ls": dash if few else "-", "lw": 1.3, "alpha": 1.0 if few else 0.25}
+            top.plot(percent, curves[s["sample_id"]], **style)
+            bottom.plot([0, 1], [100 * s["gc_explains_raw"], 100 * s["gc_explains_corrected"]],
+                        marker="o", ms=4 if few else 2, **style)
+        n = {c: sum(s["condition"] == c for s in members) for c in CONDITIONS}
+        top.set_title(f"{LIBRARIES[kind]}\n{n['healthy']} healthy, {n['cancer']} cancer")
+        top.set_xlim(20, 80)
+        top.set_xlabel("GC content of fragment (%)")
+        bottom.set_xlim(-0.3, 1.3)
+        bottom.set_xticks([0, 1], ["Before", "After"])
+        bottom.set_xlabel("GC correction")
+    axes[0, 0].set_yscale("log", base=2)
+    lo, hi = axes[0, 0].get_ylim()
+    axes[0, 0].set_ylim(max(lo, 0.1), min(hi, 10))
+    ticks = [t for t in (0.125, 0.25, 0.5, 1, 2, 4, 8) if max(lo, 0.1) <= t <= min(hi, 10)]
+    axes[0, 0].set_yticks(ticks, [f"{t:g}" for t in ticks])
+    axes[0, 0].set_ylabel("Observed / expected\nfragments")
+    axes[1, 0].set_ylim(0, 103)
+    axes[1, 0].set_ylabel("Coverage variation between\nbins explained by GC (%)")
+    present = [c for c in CONDITIONS if any(s["condition"] == c for s in samples)]
+    handles = [plt.Line2D([], [], color=CONDITIONS[c][0], ls=CONDITIONS[c][1], label=c.capitalize())
+               for c in present]
+    fig.legend(handles=handles, loc="outside lower center", ncols=len(handles))
+    fig.savefig(path)
+    plt.close(fig)

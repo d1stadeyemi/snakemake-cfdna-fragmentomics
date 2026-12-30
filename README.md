@@ -12,7 +12,7 @@ and sequencing is biased by GC content. This project separates the two effects.
 
 This is a reanalysis and methods evaluation on public data, not a new method.
 The repository currently downloads and checks all data and measures fragment
-quality. It has no biological results yet.
+quality and GC bias. It has no biological results yet.
 
 ## Run it
 
@@ -43,6 +43,7 @@ Any other argument goes to Snakemake, for example `./run.sh test -n` for a dry r
 | `tests/` | tests |
 | `results/<run>/run_info/` | code version, settings, samples and seeds of each run |
 | `results/<run>/fragment_qc/` | quality table with pass, warn or fail, and the fragment length figure |
+| `results/<run>/gc/` | GC bias per sample, correction weights, and coverage before and after correction |
 | `results/<run>/inventory/` | downloaded files, sample flags and site counts; start with `summary.txt` |
 
 Misspelled or unknown settings stop the run with a message naming the key.
@@ -77,6 +78,12 @@ limits in `config/qc.yaml`, which differ between the two library types.
 Duplication cannot be measured, because FinaleDB removed duplicates. Many files
 hold almost no fragments shorter than the sequencing read. The quality table
 reports this length floor, and samples are compared only above it.
+
+**GC correction.** Amplification copies DNA unevenly depending on its share of G
+and C bases. For each fragment length, the pipeline compares how often every GC
+content occurs in a sample with how often it could occur in the mappable genome,
+and weights each fragment by the inverse of that ratio. This is the approach of
+Griffin, written here for fragment files; it is not a new method.
 
 ## References
 

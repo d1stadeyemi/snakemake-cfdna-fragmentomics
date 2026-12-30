@@ -18,6 +18,7 @@ def check_features(features: Mapping[str, Any]) -> None:
         "fragment_length.analysed": (lo, hi),
         "fragment_length.mononucleosome": features["fragment_length"]["mononucleosome"],
         "fragment_length.very_short": features["fragment_length"]["very_short"],
+        "gc_correction.lengths": features["gc_correction"]["lengths"],
         "short_long_ratio.short": features["short_long_ratio"]["short"],
         "short_long_ratio.long": features["short_long_ratio"]["long"],
         "wps.long.fragment": features["wps"]["long"]["fragment"],

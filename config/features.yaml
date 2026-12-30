@@ -10,6 +10,17 @@ fragment_length:
   mononucleosome: [120, 180]     # about one nucleosome plus linker
   very_short: [30, 80]           # shorter than any DNA wrapped on a full nucleosome
 
+# GC bias (approach of Griffin, Doebley et al. 2022). Lengths start at 101 bp
+# because files made from 100 bp reads miss shorter fragments.
+gc_correction:
+  lengths: [101, 220]
+  expected_step: 7               # look at every 7th position of the genome
+  smooth_length: 5               # average over lengths within 5 bp
+  smooth_gc: 0.01                # ... and within 1 percentage point of GC
+  prior_count: 10                # pulls rarely seen combinations towards no bias
+  max_weight: 5                  # no fragment counts more than 5 times
+  min_bin_mappable: 0.5          # bins checked must be at least half mappable
+
 # Short-to-long fragment ratio in large bins (Cristiano et al. 2019, DELFI).
 short_long_ratio:
   short: [100, 150]

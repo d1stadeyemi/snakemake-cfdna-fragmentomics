@@ -114,3 +114,7 @@ def inventory_outputs():
 
 def fragment_qc_outputs():
     return [f"{RESULTS}/fragment_qc/{n}" for n in ["qc.tsv", "summary.txt", "fragment_lengths.png"]]
+
+
+def gc_outputs():
+    return [f"{RESULTS}/gc/{n}" for n in ["gc_bias.tsv", "summary.txt", "gc_bias.png"]]

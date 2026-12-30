@@ -24,6 +24,7 @@ include: "rules/resources.smk"
 include: "rules/fragments.smk"
 include: "rules/inventory.smk"
 include: "rules/fragment_qc.smk"
+include: "rules/gc_bias.smk"
 
 
 # Each stage appends its final outputs here.
@@ -33,3 +34,4 @@ rule all:
         run_info_outputs(),
         inventory_outputs(),
         fragment_qc_outputs(),
+        gc_outputs(),

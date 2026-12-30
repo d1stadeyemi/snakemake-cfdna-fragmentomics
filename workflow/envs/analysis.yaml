@@ -1,8 +1,11 @@
 # Numerical analysis and figures.
 channels:
   - conda-forge
+  - bioconda
   - nodefaults
 dependencies:
   - python=3.12
   - numpy=2
+  - pandas=2
   - matplotlib-base=3.11
+  - htslib=1.25          # tabix
