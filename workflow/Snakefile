@@ -25,6 +25,7 @@ include: "rules/fragments.smk"
 include: "rules/inventory.smk"
 include: "rules/fragment_qc.smk"
 include: "rules/gc_bias.smk"
+include: "rules/nucleosomes.smk"
 
 
 # Each stage appends its final outputs here.
@@ -35,3 +36,4 @@ rule all:
         inventory_outputs(),
         fragment_qc_outputs(),
         gc_outputs(),
+        nucleosome_outputs(),

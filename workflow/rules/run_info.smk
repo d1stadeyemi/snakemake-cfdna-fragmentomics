@@ -17,6 +17,7 @@ rule run_info:
         code_version=code_version(REPO),
         snakemake_version=snakemake.__version__,
         src=SRC,
+        code=code_hash("seeds.py"),
     log:
         f"{LOGS}/run_info.log",
     benchmark:

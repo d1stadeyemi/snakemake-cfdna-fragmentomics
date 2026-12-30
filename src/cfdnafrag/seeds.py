@@ -12,6 +12,9 @@ import hashlib
 # is written to run_info.json.
 RANDOM_STEPS = (
     "matched_background",   # GC-matched control regions
+    "fragment_shift",       # control for nucleosome calls
+    "random_sites",         # control for profiles at CTCF sites
+    "pool_donors",          # samples drawn for pools of equal size
     "profile_permutation",  # p-values for composite profiles
     "cv_splits",            # cross-validation folds
     "label_permutation",    # classifier null distribution

@@ -15,6 +15,10 @@ properties:
     items: {type: string}
     uniqueItems: true
     description: sample_id values to use; an empty list means all.
+  exclude_from_comparisons:
+    type: object
+    additionalProperties: {type: string, minLength: 5}
+    description: sample_id and the reason for leaving it out of group comparisons.
   features:
     type: string
     description: Path to the feature definitions (YAML).
@@ -69,5 +73,5 @@ properties:
       default: {type: integer, minimum: 1}
       compress: {type: integer, minimum: 1}
     required: [default, compress]
-required: [run_name, samples, sample_subset, features, qc_limits, assembly, scope,
+required: [run_name, samples, sample_subset, exclude_from_comparisons, features, qc_limits, assembly, scope,
            resources, sample_checks, seed, threads]

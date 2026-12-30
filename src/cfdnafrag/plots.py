@@ -125,3 +125,53 @@ def gc_bias(
     fig.legend(handles=handles, loc="outside lower center", ncols=len(handles))
     fig.savefig(path)
     plt.close(fig)
+
+
+def nucleosomes(
+    units: Sequence[Mapping[str, object]], data: Mapping[str, Mapping[str, np.ndarray]], path: str | Path
+) -> None:
+    """One row per sample or pool: spacing of calls, average profile at CTCF
+    sites, and one example site, each with its control."""
+    use_style()
+    real, control, other = ("#0072B2", "-"), ("0.45", (0, (4, 1.5))), ("#D55E00", (0, (1, 1)))
+    fig, axes = plt.subplots(
+        len(units), 3, figsize=(10.5, 2.1 * len(units) + 1.1), squeeze=False, layout="constrained",
+        sharex="col",
+    )
+    # The example is the site with the clearest waves in the first sample; the
+    # same site is shown for all others.
+    first = data[units[0]["unit"]]
+    height = np.nan_to_num(first["example_real"].std(axis=1), nan=-1) if len(first["example_real"]) else None
+    pick = int(np.argmax(height)) if height is not None else None
+    for row, unit in zip(axes, units, strict=True):
+        d = data[unit["unit"]]
+        n = unit["samples"]
+        label = str(unit["unit"]).replace("_", " ") + (f" ({n} samples)" if n > 1 else "")
+        for key, (colour, dash) in (("spacing_real", real), ("spacing_shifted", control)):
+            h = np.convolve(d[key], np.ones(5) / 5, mode="same")
+            row[0].plot(np.arange(len(h))[50:400], 100 * h[50:400] / max(d[key].sum(), 1), color=colour, ls=dash, lw=1.4)
+        row[0].axvline(185, color="0.85", lw=0.8, zorder=0)
+        row[0].set_ylim(bottom=0)
+        row[0].set_ylabel(f"{label}\n\nShare of distances (%)")
+        flank = len(d["ctcf"]) // 2
+        x = np.arange(-flank, flank + 1)
+        for key, (colour, dash) in (("ctcf", real), ("ctcf_shifted", control), ("random", other)):
+            row[1].plot(x, d[key], color=colour, ls=dash, lw=1.4)
+        row[1].set_ylabel("Protection score\nper 1x depth")
+        if pick is not None and pick < len(d["example_real"]):
+            for key, (colour, dash) in (("example_real", real), ("example_shifted", control)):
+                y = np.convolve(d[key][pick], np.ones(21) / 21, mode="same")
+                row[2].plot(x[20:-20], y[20:-20], color=colour, ls=dash, lw=1.2)
+    axes[0, 0].set_title("Distance between nucleosomes")
+    axes[0, 1].set_title(f"Average of {units[0]['ctcf_sites']:,} CTCF sites")
+    name = str(first["example_name"][pick]) if pick is not None else "none"
+    axes[0, 2].set_title(f"One CTCF site, chosen as clearest\n({name})")
+    axes[-1, 0].set_xlabel("Distance to next nucleosome (bp)")
+    axes[-1, 1].set_xlabel("Distance from CTCF site (bp)")
+    axes[-1, 2].set_xlabel("Distance from CTCF site (bp)")
+    axes[-1, 0].set_xticks([50, 100, 185, 250, 300, 350, 400])
+    handles = [plt.Line2D([], [], color=c, ls=ls, label=text) for (c, ls), text in (
+        (real, "Real fragments"), (control, "Control: shifted fragments"), (other, "Control: random sites"))]
+    fig.legend(handles=handles, loc="outside lower center", ncols=3)
+    fig.savefig(path)
+    plt.close(fig)

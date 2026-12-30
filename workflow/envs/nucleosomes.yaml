@@ -1,0 +1,13 @@
+# Protection score and nucleosome calls.
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.12
+  - numpy=2
+  - pandas=2
+  - scipy=1
+  - bottleneck=1.6       # fast running median
+  - numba=0.68           # compiled loops
+  - htslib=1.25          # tabix

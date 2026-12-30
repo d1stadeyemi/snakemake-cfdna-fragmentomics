@@ -51,7 +51,7 @@ def length_floor(lengths: np.ndarray, counts: np.ndarray) -> int:
     at least 1.8 times as many fragments as the one before. The 10 bp pattern
     never rises that fast.
     """
-    level = 1e-4 * counts.sum()  # ignore jumps between near-empty lengths
+    level = 1e-5 * counts.sum()  # ignore jumps between near-empty lengths
     floor = 0
     for i in range(1, len(lengths)):
         if lengths[i] > 130:

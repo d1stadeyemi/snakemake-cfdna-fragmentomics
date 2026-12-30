@@ -26,6 +26,24 @@ properties:
       mononucleosome: {$ref: "#/$defs/range"}
       very_short: {$ref: "#/$defs/range"}
     required: [analysed, mononucleosome, very_short]
+  nucleosomes:
+    type: object
+    additionalProperties: false
+    properties:
+      samples: {type: array, items: {type: string}, uniqueItems: true}
+      pools:
+        type: object
+        additionalProperties:
+          type: object
+          additionalProperties: false
+          properties:
+            study: {type: string}
+            cancer_type: {type: string}
+          required: [study, cancer_type]
+      shift: {type: integer, minimum: 200}
+      ctcf_min_datasets: {type: integer, minimum: 1}
+      flank: {type: integer, minimum: 500, maximum: 1500}
+    required: [samples, pools, shift, ctcf_min_datasets, flank]
   gc_correction:
     type: object
     additionalProperties: false
@@ -65,4 +83,4 @@ properties:
     items: {type: string, pattern: "^[A-Z0-9-]+$"}
     minItems: 1
     uniqueItems: true
-required: [min_mapq, count_bin_size, fragment_length, gc_correction, short_long_ratio, wps, profiles, transcription_factors]
+required: [min_mapq, count_bin_size, fragment_length, nucleosomes, gc_correction, short_long_ratio, wps, profiles, transcription_factors]

@@ -3,6 +3,7 @@
 # No rules live here.
 # =============================================================================
 import hashlib
+import random
 import re
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ SRC = str(REPO / "src")
 sys.path.insert(0, SRC)
 
 from cfdnafrag.provenance import code_version
+from cfdnafrag.seeds import derive_seed
 from cfdnafrag.settings import SettingsError, check_features, check_qc_limits, select_samples
 
 # ---- config and features -----------------------------------------------------
@@ -43,7 +45,26 @@ try:
 except SettingsError as err:
     raise WorkflowError(f"Invalid settings: {err}")
 
+unknown = set(config["exclude_from_comparisons"]) - set(samples["sample_id"])
+if unknown:
+    raise WorkflowError(f"exclude_from_comparisons names unknown samples: {sorted(unknown)}")
 samples = samples.set_index("sample_id", drop=False).loc[SAMPLES]
+COMPARED = [s for s in SAMPLES if s not in config["exclude_from_comparisons"]]
+
+# ---- samples and pools for nucleosome calling --------------------------------
+NUC = FEATURES["nucleosomes"]
+POOLS = {
+    f"pool_{name}": [s for s in COMPARED if all(samples.loc[s, k] == v for k, v in rule.items())]
+    for name, rule in NUC["pools"].items()
+}
+if POOLS and all(POOLS.values()):
+    # Same number of donors in every pool, drawn once with a recorded seed.
+    size = min(map(len, POOLS.values()))
+    draw = random.Random(derive_seed(config["seed"], "pool_donors"))
+    POOLS = {name: sorted(draw.sample(sorted(ids), size)) for name, ids in POOLS.items()}
+else:
+    POOLS = {}
+UNITS = {s: [s] for s in NUC["samples"] if s in SAMPLES} | POOLS
 
 # ---- transcription factor datasets -------------------------------------------
 tf_datasets = pd.read_csv(config["resources"]["tf_datasets"], sep="\t", dtype=str)
@@ -99,6 +120,7 @@ def as_text(values):
 wildcard_constraints:
     sample="|".join(SAMPLES),
     tf="|".join(TF_DATASETS),
+    unit="|".join(UNITS) or "none",
     dataset="|".join(re.escape(d) for d in tf_datasets.index),
 
 
@@ -118,3 +140,14 @@ def fragment_qc_outputs():
 
 def gc_outputs():
     return [f"{RESULTS}/gc/{n}" for n in ["gc_bias.tsv", "summary.txt", "gc_bias.png"]]
+
+
+def pool_members(unit):
+    """All samples of all pools if unit is a pool: the depth of every pool is
+    needed to bring them to the same level."""
+    return [s for ids in POOLS.values() for s in ids] if unit in POOLS else []
+
+
+def nucleosome_outputs():
+    names = ["nucleosomes.tsv", "summary.txt", "nucleosomes.png"]
+    return [f"{RESULTS}/nucleosomes/{n}" for n in names] if UNITS else []

@@ -10,6 +10,17 @@ fragment_length:
   mononucleosome: [120, 180]     # about one nucleosome plus linker
   very_short: [30, 80]           # shorter than any DNA wrapped on a full nucleosome
 
+# Nucleosome positions. Single nucleosomes need deep data, so shallow samples
+# are pooled: equally many donors per pool, thinned to the same total depth.
+nucleosomes:
+  samples: [BH01, IH01, IH02, IC15, IC17, IC20, IC35, IC37]
+  pools:
+    healthy: {study: cristiano2019, cancer_type: none}
+    breast: {study: cristiano2019, cancer_type: breast}
+  shift: 500                     # control: move each fragment by up to 500 bp
+  ctcf_min_datasets: 5           # CTCF sites found in at least 5 of 10 cell types
+  flank: 1000
+
 # GC bias (approach of Griffin, Doebley et al. 2022). Lengths start at 101 bp
 # because files made from 100 bp reads miss shorter fragments.
 gc_correction:

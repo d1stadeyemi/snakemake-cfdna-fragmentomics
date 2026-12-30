@@ -12,7 +12,8 @@ and sequencing is biased by GC content. This project separates the two effects.
 
 This is a reanalysis and methods evaluation on public data, not a new method.
 The repository currently downloads and checks all data and measures fragment
-quality and GC bias. It has no biological results yet.
+quality, GC bias and nucleosome positions. Transcription factor activity is not
+analysed yet.
 
 ## Run it
 
@@ -44,6 +45,7 @@ Any other argument goes to Snakemake, for example `./run.sh test -n` for a dry r
 | `results/<run>/run_info/` | code version, settings, samples and seeds of each run |
 | `results/<run>/fragment_qc/` | quality table with pass, warn or fail, and the fragment length figure |
 | `results/<run>/gc/` | GC bias per sample, correction weights, and coverage before and after correction |
+| `results/<run>/nucleosomes/` | nucleosome calls, their spacing, and profiles at CTCF sites, with controls |
 | `results/<run>/inventory/` | downloaded files, sample flags and site counts; start with `summary.txt` |
 
 Misspelled or unknown settings stop the run with a message naming the key.
@@ -84,6 +86,16 @@ and C bases. For each fragment length, the pipeline compares how often every GC
 content occurs in a sample with how often it could occur in the mappable genome,
 and weights each fragment by the inverse of that ratio. This is the approach of
 Griffin, written here for fragment files; it is not a new method.
+
+**Nucleosome positions.** The windowed protection score and the peak calling
+rules follow Snyder et al. 2016. Peak callers find regular spacing even in noise,
+so every result is repeated after moving each fragment by a random distance of up
+to 500 bp, which removes nucleosome positions but keeps depth and fragment
+lengths. Shallow samples are pooled, with equally many donors and equal depth in
+every pool.
+
+**Samples left out of comparisons** are listed with reasons in
+`config/config.yaml`.
 
 ## References
 

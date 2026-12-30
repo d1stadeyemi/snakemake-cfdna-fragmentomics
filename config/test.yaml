@@ -5,6 +5,9 @@ samples: config/samples.tsv
 # Two healthy samples and one cancer sample. IH02 and IC17 share the same
 # library chemistry (single-stranded); BH01 is double-stranded.
 sample_subset: [BH01, IH02, IC17]
+
+exclude_from_comparisons: {}
+
 features: config/features.yaml
 qc_limits: config/qc.yaml
 
