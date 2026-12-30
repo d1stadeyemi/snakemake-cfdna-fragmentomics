@@ -74,7 +74,9 @@ healthy samples are double-stranded.
 quality, which may belong elsewhere in the genome. Every analysis uses only
 fragments with mapping quality of at least 30. Samples are judged against the
 limits in `config/qc.yaml`, which differ between the two library types.
-Duplication cannot be measured, because FinaleDB removed duplicates.
+Duplication cannot be measured, because FinaleDB removed duplicates. Many files
+hold almost no fragments shorter than the sequencing read. The quality table
+reports this length floor, and samples are compared only above it.
 
 ## References
 

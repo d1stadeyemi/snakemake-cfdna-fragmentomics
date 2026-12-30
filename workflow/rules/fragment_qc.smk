@@ -51,6 +51,7 @@ rule fragment_qc:
         contigs=config["scope"]["contigs"],
         features=FEATURES,
         thresholds=QC_LIMITS,
+        code=code_hash("qc.py", "plots.py"),
         src=SRC,
     log:
         f"{LOGS}/fragment_qc.log",

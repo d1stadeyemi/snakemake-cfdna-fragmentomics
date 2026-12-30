@@ -2,6 +2,7 @@
 # Shared setup: validation of config, features and sample sheet; paths.
 # No rules live here.
 # =============================================================================
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -81,6 +82,13 @@ REGION_FILES = {
     "excluded.bed": "encode_unified_GRCh38_exclusion_list.bed",
     "mappable.bed": "k100_minus_exclusion_lists.mappable_regions.hg38.bed",
 }
+
+
+def code_hash(*modules):
+    """Changes with the given cfdnafrag modules. Used as a param, it reruns a
+    rule when its analysis code changes, which Snakemake cannot see by itself."""
+    text = b"".join((Path(SRC) / "cfdnafrag" / m).read_bytes() for m in modules)
+    return hashlib.sha256(text).hexdigest()[:12]
 
 
 def as_text(values):

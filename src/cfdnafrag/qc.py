@@ -7,9 +7,11 @@ from typing import Any
 
 import numpy as np
 
-# Snyder et al. 2016 describe the ~10.4 bp pattern between 100 and 160 bp. It
-# comes from the helical pitch of DNA on the nucleosome surface.
-PERIOD_LENGTHS = (100, 160)
+# The ~10.4 bp pattern (Snyder et al. 2016) comes from the helical pitch of DNA
+# on the nucleosome surface. Measured from 110 bp: files made from 100 bp reads
+# have almost no fragments shorter than the read, and that step would distort
+# the fit (smoothing reaches 5 bp further down).
+PERIOD_LENGTHS = (110, 160)
 PERIOD_SEARCH = (8.0, 13.0)
 SMOOTHING = 11  # bp; about one period, so averaging removes the pattern itself
 
@@ -26,7 +28,7 @@ def share(lengths: np.ndarray, counts: np.ndarray, bounds: tuple[int, int]) -> f
 
 
 def periodic_signal(lengths: np.ndarray, counts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Relative deviation of each count from its local average, 100 to 160 bp.
+    """Relative deviation of each count from its local average, 110 to 160 bp.
 
     Lengths must be consecutive. Empty arrays if any count needed is zero.
     """
@@ -39,6 +41,24 @@ def periodic_signal(lengths: np.ndarray, counts: np.ndarray) -> tuple[np.ndarray
     log_counts = np.log(y)
     trend = np.convolve(log_counts, np.ones(SMOOTHING) / SMOOTHING, mode="valid")
     return lengths[window][half:-half], log_counts[half:-half] - trend
+
+
+def length_floor(lengths: np.ndarray, counts: np.ndarray) -> int:
+    """Shortest length above which nothing is missing, or 0 if there is no step.
+
+    Many files lose fragments shorter than the sequencing read, which shows as
+    a sudden rise in counts. Returns the last length, up to 130 bp, that holds
+    at least 1.8 times as many fragments as the one before. The 10 bp pattern
+    never rises that fast.
+    """
+    level = 1e-4 * counts.sum()  # ignore jumps between near-empty lengths
+    floor = 0
+    for i in range(1, len(lengths)):
+        if lengths[i] > 130:
+            break
+        if counts[i] > level and counts[i] >= 1.8 * counts[i - 1]:
+            floor = int(lengths[i])
+    return floor
 
 
 def periodicity(lengths: np.ndarray, counts: np.ndarray) -> dict[str, float]:
@@ -94,6 +114,7 @@ def sample_metrics(
         "modal_length": int(x[np.argmax(used)]),
         "mononucleosome": share(x, used, features["fragment_length"]["mononucleosome"]),
         "very_short": share(x, used, features["fragment_length"]["very_short"]),
+        "length_floor": length_floor(x, used),
         "period": wave["period"],
         "period_amplitude": wave["amplitude"],
         "period_r2": wave["r2"],

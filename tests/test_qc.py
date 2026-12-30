@@ -5,7 +5,9 @@ import numpy as np
 import pytest
 
 from cfdnafrag.plots import fragment_lengths
-from cfdnafrag.qc import judge, judge_sample, overall, periodicity, sample_metrics, weighted_median
+from cfdnafrag.qc import (
+    judge, judge_sample, length_floor, overall, periodicity, sample_metrics, weighted_median,
+)
 
 AWK = Path(__file__).resolve().parents[1] / "workflow/scripts/fragment_tables.awk"
 FEATURES = {"fragment_length": {"analysed": [30, 500], "mononucleosome": [120, 180], "very_short": [30, 80]}}
@@ -31,6 +33,15 @@ def test_periodicity_is_recovered(period):
 
 def test_smooth_curve_has_no_periodicity():
     assert periodicity(X, curve())["amplitude"] < 0.005
+
+
+def test_missing_short_fragments():
+    whole = curve(0.3)  # as strong as the pattern gets in real data
+    cut = np.where(X < 101, whole // 100, whole)
+    assert length_floor(X, whole) == 0
+    assert length_floor(X, cut) == 101
+    # The step must not change the periodicity estimate.
+    assert periodicity(X, cut) == periodicity(X, whole)
 
 
 def test_periodicity_needs_counts_at_every_length():

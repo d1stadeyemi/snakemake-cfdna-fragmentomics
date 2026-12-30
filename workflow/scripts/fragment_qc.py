@@ -42,7 +42,7 @@ with open(snakemake.log[0], "w") as log:
     # ---- summary: every sample if few, otherwise only those with problems
     shown = table if len(table) <= 20 else [r for r in table if r["qc"] != "pass"]
     columns = ["sample_id", "condition", "library_prep", "qc", "mean_coverage", "low_mapq",
-               "median_length", "modal_length", "mononucleosome", "very_short", "period",
+               "median_length", "modal_length", "mononucleosome", "very_short", "length_floor", "period",
                "period_amplitude", "period_r2", "problems"]
     cells = [columns] + [[str(r[c]) for c in columns] for r in shown]
     width = [max(len(row[i]) for row in cells) for i in range(len(columns))]
@@ -50,7 +50,10 @@ with open(snakemake.log[0], "w") as log:
     with open(snakemake.output.summary, "w") as fh:
         fh.write(f"FRAGMENT QC: {len(table)} samples; {counts['pass']} pass, "
                  f"{counts['warn']} warn, {counts['fail']} fail\n")
-        fh.write(f"Fragments with mapping quality below {par.features['min_mapq']} are not used.\n\n")
+        fh.write(f"Fragments with mapping quality below {par.features['min_mapq']} are not used.\n")
+        floors = Counter(r["length_floor"] for r in table)
+        fh.write("Length floor (shorter fragments are missing; 0 = none found), samples: "
+                 + ", ".join(f"{k} bp: {n}" for k, n in sorted(floors.items())) + "\n\n")
         for row in cells:
             fh.write("  ".join(c.ljust(w) for c, w in zip(row, width)).rstrip() + "\n")
 
