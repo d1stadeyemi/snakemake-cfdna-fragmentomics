@@ -151,3 +151,7 @@ def pool_members(unit):
 def nucleosome_outputs():
     names = ["nucleosomes.tsv", "summary.txt", "nucleosomes.png"]
     return [f"{RESULTS}/nucleosomes/{n}" for n in names] if UNITS else []
+
+
+def gene_start_outputs():
+    return [f"{RESULTS}/gene_starts/{n}" for n in ["gene_starts.tsv", "summary.txt", "gene_starts.png"]]

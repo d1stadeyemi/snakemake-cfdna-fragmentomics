@@ -12,7 +12,7 @@ and sequencing is biased by GC content. This project separates the two effects.
 
 This is a reanalysis and methods evaluation on public data, not a new method.
 The repository currently downloads and checks all data and measures fragment
-quality, GC bias and nucleosome positions. Transcription factor activity is not
+quality, GC bias, nucleosome positions and coverage at gene starts. Transcription factor activity is not
 analysed yet.
 
 ## Run it
@@ -46,6 +46,7 @@ Any other argument goes to Snakemake, for example `./run.sh test -n` for a dry r
 | `results/<run>/fragment_qc/` | quality table with pass, warn or fail, and the fragment length figure |
 | `results/<run>/gc/` | GC bias per sample, correction weights, and coverage before and after correction |
 | `results/<run>/nucleosomes/` | nucleosome calls, their spacing, and profiles at CTCF sites, with controls |
+| `results/<run>/gene_starts/` | coverage at gene starts by expression, and what survives GC control |
 | `results/<run>/inventory/` | downloaded files, sample flags and site counts; start with `summary.txt` |
 
 Misspelled or unknown settings stop the run with a message naming the key.
@@ -58,6 +59,7 @@ Misspelled or unknown settings stop the run with a message naming the key.
 | Plasma fragments, breast cancer and healthy cohort | Cristiano et al. 2019, through FinaleDB |
 | Genome | GRCh38 analysis set without ALT contigs, NCBI |
 | Gene starts | GENCODE 50, one canonical start per protein-coding gene |
+| Gene expression in blood | GTEx v10, median TPM of whole blood |
 | Transcription factor sites | UniBind, from ChIP-seq in matching cell types (`config/tf_datasets.tsv`) |
 | Excluded and mappable regions | lists distributed with Griffin (Doebley et al. 2022) |
 
@@ -94,6 +96,12 @@ to 500 bp, which removes nucleosome positions but keeps depth and fragment
 lengths. Shallow samples are pooled, with equally many donors and equal depth in
 every pool.
 
+**Gene starts.** Active genes lack nucleosomes at their start, which shows as a
+dip in coverage. Their starts are also richer in G and C, so GC bias alone could
+create a difference between active and silent genes. The difference is therefore
+reported at four steps: raw, GC-corrected, between genes of equal GC content, and
+both. Labels are also shuffled to show the difference expected by chance.
+
 **Samples left out of comparisons** are listed with reasons in
 `config/config.yaml`.
 
@@ -110,6 +118,10 @@ every pool.
   profiling of cell-free DNA. Nature Communications, 2022.
   doi:10.1038/s41467-022-35076-w
 - UniBind (unibind.uio.no), GENCODE (gencodegenes.org).
+
+- Ulz P et al. Inferring expressed genes by whole-genome sequencing of plasma
+  DNA. Nature Genetics, 2016. doi:10.1038/ng.3648
+- GTEx Consortium, analysis release v10 (gtexportal.org).
 
 ## License
 

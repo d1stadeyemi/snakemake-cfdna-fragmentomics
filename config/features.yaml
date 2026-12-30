@@ -48,10 +48,21 @@ wps:
 # correction are built from these.
 count_bin_size: 100000
 
-# Average coverage around sites: distance shown on each side, and bin width.
+# Average coverage around sites. Coverage beyond "outer" bp is the reference
+# level that a dip at the centre is compared with.
 profiles:
-  flank: 1000
+  flank: 2000
   bin_size: 15
+  outer: 1000
+
+# Gene starts, grouped by expression in blood.
+gene_starts:
+  tissue: Whole_Blood
+  silent_tpm: 0.1                # below this a gene counts as silent
+  centre: [-150, 50]             # where active genes lack nucleosomes (Ulz et al. 2016)
+  gc_window: 500                 # GC content is compared over this many bp
+  min_mappable: 0.8              # share of the window that must be mappable
+  rounds: 1000                   # bootstrap and label shuffles
 
 # SPI1 to CEBPB: expected in blood cells. FOXA1 to GRHL2: breast epithelium, so they
 # should be weak in healthy plasma. CTCF is active in most tissues.

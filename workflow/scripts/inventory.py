@@ -33,7 +33,7 @@ with open(snakemake.log[0], "w") as log:
     inp, out, par = snakemake.input, snakemake.output, snakemake.params
 
     # ---- files and checksums
-    paths = [inp.genome, inp.genes, *inp.regions, *inp.tf_checks, *inp.fragment_checks]
+    paths = [inp.genome, inp.genes, inp.expression, *inp.regions, *inp.tf_checks, *inp.fragment_checks]
     files = [row for p in paths for row in read(p)]
     write(out.files, files)
     known = read_table(par.table)

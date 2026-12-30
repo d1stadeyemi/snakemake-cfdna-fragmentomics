@@ -33,6 +33,13 @@ def check_features(features: Mapping[str, Any]) -> None:
             )
     if features["short_long_ratio"]["short"][1] >= features["short_long_ratio"]["long"][0]:
         raise SettingsError("short_long_ratio: the short and long ranges overlap")
+    window, genes = features["profiles"], features["gene_starts"]
+    if window["bin_size"] % 2 == 0:
+        raise SettingsError("profiles.bin_size must be odd, so that a bin can be centred on a site")
+    if window["outer"] >= window["flank"]:
+        raise SettingsError("profiles.outer must be smaller than profiles.flank")
+    if genes["centre"][0] >= genes["centre"][1] or max(map(abs, genes["centre"])) >= window["outer"]:
+        raise SettingsError("gene_starts.centre must run from low to high and stay within profiles.outer")
     if features["short_long_ratio"]["bin_size"] % features["count_bin_size"]:
         raise SettingsError("short_long_ratio.bin_size must be a multiple of count_bin_size")
 

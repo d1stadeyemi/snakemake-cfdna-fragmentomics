@@ -75,12 +75,24 @@ properties:
     type: object
     additionalProperties: false
     properties:
-      flank: {type: integer, minimum: 100}
+      flank: {type: integer, minimum: 500}
       bin_size: {type: integer, minimum: 1}
-    required: [flank, bin_size]
+      outer: {type: integer, minimum: 200}
+    required: [flank, bin_size, outer]
+  gene_starts:
+    type: object
+    additionalProperties: false
+    properties:
+      tissue: {type: string}
+      silent_tpm: {type: number, exclusiveMinimum: 0}
+      centre: {type: array, items: {type: integer}, minItems: 2, maxItems: 2}
+      gc_window: {type: integer, minimum: 50}
+      min_mappable: {type: number, minimum: 0, maximum: 1}
+      rounds: {type: integer, minimum: 100}
+    required: [tissue, silent_tpm, centre, gc_window, min_mappable, rounds]
   transcription_factors:
     type: array
     items: {type: string, pattern: "^[A-Z0-9-]+$"}
     minItems: 1
     uniqueItems: true
-required: [min_mapq, count_bin_size, fragment_length, nucleosomes, gc_correction, short_long_ratio, wps, profiles, transcription_factors]
+required: [min_mapq, count_bin_size, fragment_length, nucleosomes, gc_correction, short_long_ratio, wps, profiles, gene_starts, transcription_factors]

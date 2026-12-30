@@ -9,6 +9,7 @@ rule inventory:
         stats=expand(f"{FRAGMENTS}/{{s}}.stats.tsv", s=SAMPLES),
         genome=f"{RESOURCES}/genome/genome.check.tsv",
         genes=f"{RESOURCES}/genes/genes.check.tsv",
+        expression=f"{RESOURCES}/genes/expression.check.tsv",
         regions=expand(f"{RESOURCES}/regions/{{r}}.check.tsv", r=REGION_FILES),
         tf_checks=expand(f"{RESOURCES}/tf_datasets/{{d}}.check.tsv", d=tf_datasets.index),
         tf_counts=expand(f"{RESOURCES}/sites/tf/{{tf}}.counts.tsv", tf=TF_DATASETS),

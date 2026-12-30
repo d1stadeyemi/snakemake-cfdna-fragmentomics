@@ -175,3 +175,69 @@ def nucleosomes(
     fig.legend(handles=handles, loc="outside lower center", ncols=3)
     fig.savefig(path)
     plt.close(fig)
+
+
+# Darker means higher expression; dashes repeat the order without colour.
+EXPRESSION = {
+    "high": ("#08306B", "-"), "medium": ("#2171B5", (0, (6, 1.5))),
+    "low": ("#6BAED6", (0, (3, 1.5))), "silent": ("#D55E00", (0, (1, 1))),
+}
+STEPS = {
+    "diff_raw_all": "Raw", "diff_corrected_all": "GC-\ncorrected",
+    "diff_raw_matched": "GC-\nmatched", "diff_corrected_matched": "Both",
+}
+
+
+def gene_starts(
+    samples: Sequence[Mapping[str, object]], profiles: Mapping[str, Mapping[str, np.ndarray]], path: str | Path
+) -> None:
+    """One row per kind of sample: profiles raw, GC-corrected and between genes
+    of equal GC, then the active minus silent difference at each step."""
+    use_style()
+    kinds: dict[tuple, list] = {}
+    for s in samples:
+        if not s["excluded"]:
+            kinds.setdefault((s["study"], s["library_prep"], s["condition"]), []).append(s)
+    fig, axes = plt.subplots(
+        len(kinds), 4, figsize=(13, 2.5 * len(kinds) + 1.2), squeeze=False, layout="constrained", sharex="col")
+    columns = [("raw", ("silent", "low", "medium", "high"), ""),
+               ("corrected", ("silent", "low", "medium", "high"), ""),
+               ("corrected", ("silent", "high"), "_matched")]
+    for row, ((study, library, condition), members) in zip(axes, kinds.items(), strict=True):
+        n = len(members)
+        who = str(members[0]["sample_id"]) if n == 1 else f"{n} samples"
+        for ax in row[1:3]:
+            ax.sharey(row[0])
+        for ax, (key, groups, suffix) in zip(row, columns):
+            for g in groups:
+                curves = np.array([profiles[s["sample_id"]][f"{key}/{g}{suffix}"] for s in members])
+                colour, dash = EXPRESSION[g]
+                # Running mean over 5 bins (75 bp), for display only.
+                smooth = np.convolve(np.median(curves, axis=0), np.ones(5) / 5, mode="valid")
+                ax.plot(profiles[members[0]["sample_id"]]["x"][2:-2], smooth, color=colour, ls=dash, lw=1.4)
+            ax.axhline(1, color="0.85", lw=0.8, zorder=0)
+        row[0].set_ylabel(f"{study}, {condition}\n{library.replace('_', '-')} ({who})\n\nRelative coverage")
+        ax = row[3]
+        ax.axhline(0, color="0.6", lw=0.8, zorder=0)
+        values = np.array([[s[k] for k in STEPS] for s in members], dtype=float)
+        if n > 1:
+            spread = np.linspace(-0.25, 0.25, n)
+            for i in range(len(STEPS)):
+                ax.plot(i + spread, np.sort(values[:, i]), "o", ms=2, color="#2171B5", alpha=0.4)
+        ax.plot(range(len(STEPS)), np.median(values, axis=0), "D", ms=6, color="#08306B")
+        if n == 1:
+            ax.errorbar([3], [values[0, 3]], yerr=[[max(values[0, 3] - members[0]["ci_low"], 0)],
+                        [max(members[0]["ci_high"] - values[0, 3], 0)]], color="#08306B", capsize=3)
+        ax.set_xlim(-0.5, 3.5)
+        ax.set_ylabel("Dip, active\nminus silent genes")
+    for ax, title in zip(axes[0], ("Raw", "GC-corrected", "GC-corrected,\ngenes of equal GC", "Difference that remains")):
+        ax.set_title(title)
+    for ax in axes[-1, :3]:
+        ax.set_xlabel("Distance from gene start (bp)")
+        ax.set_xticks([-2000, -1000, 0, 1000, 2000])
+    axes[-1, 3].set_xticks(range(len(STEPS)), STEPS.values())
+    handles = [plt.Line2D([], [], color=c, ls=ls, label=f"{g.capitalize()} expression" if g != "silent" else "Silent")
+               for g, (c, ls) in EXPRESSION.items()]
+    fig.legend(handles=handles, loc="outside lower center", ncols=4)
+    fig.savefig(path)
+    plt.close(fig)
