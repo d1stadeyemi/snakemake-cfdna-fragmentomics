@@ -8,6 +8,10 @@ $defs:
     items: {type: integer, minimum: 1}
     minItems: 2
     maxItems: 2
+  names:
+    type: array
+    items: {type: string}
+    uniqueItems: true
   wps_track:
     type: object
     additionalProperties: false
@@ -95,4 +99,24 @@ properties:
     items: {type: string, pattern: "^[A-Z0-9-]+$"}
     minItems: 1
     uniqueItems: true
-required: [min_mapq, count_bin_size, fragment_length, nucleosomes, gc_correction, short_long_ratio, wps, profiles, gene_starts, transcription_factors]
+  factor_sites:
+    type: object
+    additionalProperties: false
+    properties:
+      blood: {$ref: "#/$defs/names"}
+      most_tissues: {$ref: "#/$defs/names"}
+      breast: {$ref: "#/$defs/names"}
+      centre: {type: integer, minimum: 5}
+      min_gene_distance: {type: integer, minimum: 0}
+      min_blood_distance: {type: integer, minimum: 0}
+      max_sites: {type: integer, minimum: 100}
+      background_per_site: {type: integer, minimum: 1}
+      gc_centre: {type: integer, minimum: 25}
+      gc_width: {type: number, exclusiveMinimum: 0, maximum: 0.2}
+      clear_centre: {type: integer, minimum: 0}
+      min_mappable: {type: number, minimum: 0, maximum: 1}
+      typical_length: {type: integer, minimum: 100}
+      block: {type: integer, minimum: 100000}
+      rounds: {type: integer, minimum: 100}
+    required: [blood, most_tissues, breast, centre, min_gene_distance, min_blood_distance, max_sites, background_per_site, gc_centre, gc_width, clear_centre, min_mappable, typical_length, block, rounds]
+required: [min_mapq, count_bin_size, fragment_length, nucleosomes, gc_correction, short_long_ratio, wps, profiles, gene_starts, transcription_factors, factor_sites]

@@ -27,6 +27,7 @@ include: "rules/fragment_qc.smk"
 include: "rules/gc_bias.smk"
 include: "rules/nucleosomes.smk"
 include: "rules/gene_starts.smk"
+include: "rules/factor_sites.smk"
 
 
 # Each stage appends its final outputs here.
@@ -39,3 +40,4 @@ rule all:
         gc_outputs(),
         nucleosome_outputs(),
         gene_start_outputs(),
+        factor_site_outputs(),

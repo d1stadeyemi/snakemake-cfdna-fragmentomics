@@ -67,3 +67,21 @@ gene_starts:
 # SPI1 to CEBPB: expected in blood cells. FOXA1 to GRHL2: breast epithelium, so they
 # should be weak in healthy plasma. CTCF is active in most tissues.
 transcription_factors: [SPI1, GATA1, RUNX1, CEBPB, CTCF, FOXA1, ESR1, GRHL2]
+
+# Average coverage at the sites above, compared with background sites of equal GC.
+factor_sites:
+  blood: [SPI1, GATA1, RUNX1, CEBPB]
+  most_tissues: [CTCF]
+  breast: [FOXA1, ESR1, GRHL2]
+  centre: 30                     # the dip is measured within 30 bp of the site
+  min_gene_distance: 1000        # leave out sites this close to a gene start
+  min_blood_distance: 500        # breast sites: also this far from blood and CTCF sites
+  max_sites: 10000               # per factor, those found in most datasets
+  background_per_site: 3
+  gc_centre: 100                 # GC content within 100 bp of the site ...
+  gc_width: 0.02                 # ... and in the flanks is matched to 2 points
+  clear_centre: 150              # no unmappable base within 150 bp of a site
+  min_mappable: 0.8              # share of the whole window that must be mappable
+  typical_length: 167            # used to correct for unmappable bases in the flanks
+  block: 1000000                 # stretches of the genome drawn in the bootstrap
+  rounds: 1000

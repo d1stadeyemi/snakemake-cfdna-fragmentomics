@@ -155,3 +155,7 @@ def nucleosome_outputs():
 
 def gene_start_outputs():
     return [f"{RESULTS}/gene_starts/{n}" for n in ["gene_starts.tsv", "summary.txt", "gene_starts.png"]]
+
+
+def factor_site_outputs():
+    return [f"{RESULTS}/factor_sites/{n}" for n in ["factor_sites.tsv", "summary.txt", "factor_sites.png"]]

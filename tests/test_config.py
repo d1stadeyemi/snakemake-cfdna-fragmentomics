@@ -109,3 +109,15 @@ def test_select_samples():
         select_samples(["a"], ["z"])
     with pytest.raises(SettingsError, match="duplicate"):
         select_samples(["a", "a"], [])
+
+
+def test_factor_in_two_groups(features):
+    features["factor_sites"]["breast"].append("SPI1")
+    with pytest.raises(SettingsError, match="exactly one group"):
+        check_features(features)
+
+
+def test_centre_must_be_clear_of_unmappable_bases(features):
+    features["factor_sites"]["clear_centre"] = 100
+    with pytest.raises(SettingsError, match="clear_centre"):
+        check_features(features)

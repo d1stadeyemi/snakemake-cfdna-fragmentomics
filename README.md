@@ -12,8 +12,8 @@ and sequencing is biased by GC content. This project separates the two effects.
 
 This is a reanalysis and methods evaluation on public data, not a new method.
 The repository currently downloads and checks all data and measures fragment
-quality, GC bias, nucleosome positions and coverage at gene starts. Transcription factor activity is not
-analysed yet.
+quality, GC bias, nucleosome positions, and coverage at gene starts and at
+transcription factor binding sites. Healthy and cancer samples are not compared yet.
 
 ## Run it
 
@@ -47,6 +47,7 @@ Any other argument goes to Snakemake, for example `./run.sh test -n` for a dry r
 | `results/<run>/gc/` | GC bias per sample, correction weights, and coverage before and after correction |
 | `results/<run>/nucleosomes/` | nucleosome calls, their spacing, and profiles at CTCF sites, with controls |
 | `results/<run>/gene_starts/` | coverage at gene starts by expression, and what survives GC control |
+| `results/<run>/factor_sites/` | coverage at transcription factor sites, compared with background sites of equal GC |
 | `results/<run>/inventory/` | downloaded files, sample flags and site counts; start with `summary.txt` |
 
 Misspelled or unknown settings stop the run with a message naming the key.
@@ -102,6 +103,16 @@ create a difference between active and silent genes. The difference is therefore
 reported at four steps: raw, GC-corrected, between genes of equal GC content, and
 both. Labels are also shuffled to show the difference expected by chance.
 
+**Transcription factor sites.** Regions where a factor binds tend to be open, which
+shows as a dip in coverage. Each factor's sites are compared with three times as
+many random places that have the same GC content at the centre and in the flanks,
+because a contrast between the two is what GC bias turns into a dip. Sites near
+gene starts are left out, and so are breast sites that lie close to sites of blood
+factors or CTCF. Confidence intervals come from redrawing 1 Mb stretches of the
+genome, since nearby sites share fragments. As a negative control, a second
+background set is tested as if it were a factor. A dip shows that the sites are
+open in the cells that shed the DNA; it does not prove that the factor is bound.
+
 **Samples left out of comparisons** are listed with reasons in
 `config/config.yaml`.
 
@@ -121,6 +132,9 @@ both. Labels are also shuffled to show the difference expected by chance.
 
 - Ulz P et al. Inferring expressed genes by whole-genome sequencing of plasma
   DNA. Nature Genetics, 2016. doi:10.1038/ng.3648
+- Ulz P et al. Inference of transcription factor binding from cell-free DNA enables
+  tumor subtype prediction and early detection. Nature Communications, 2019.
+  doi:10.1038/s41467-019-12714-4
 - GTEx Consortium, analysis release v10 (gtexportal.org).
 
 ## License

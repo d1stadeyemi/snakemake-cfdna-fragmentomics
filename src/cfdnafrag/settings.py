@@ -40,6 +40,15 @@ def check_features(features: Mapping[str, Any]) -> None:
         raise SettingsError("profiles.outer must be smaller than profiles.flank")
     if genes["centre"][0] >= genes["centre"][1] or max(map(abs, genes["centre"])) >= window["outer"]:
         raise SettingsError("gene_starts.centre must run from low to high and stay within profiles.outer")
+    sites = features["factor_sites"]
+    grouped = [f for group in ("blood", "most_tissues", "breast") for f in sites[group]]
+    if sorted(grouped) != sorted(features["transcription_factors"]):
+        raise SettingsError("factor_sites: every transcription factor must be in exactly one group")
+    longest = features["gc_correction"]["lengths"][1]
+    if sites["clear_centre"] < sites["centre"] + window["bin_size"] // 2 + longest // 2:
+        raise SettingsError("factor_sites.clear_centre must cover the fragments counted at the centre")
+    if sites["gc_centre"] >= window["outer"]:
+        raise SettingsError("factor_sites.gc_centre must stay within profiles.outer")
     if features["short_long_ratio"]["bin_size"] % features["count_bin_size"]:
         raise SettingsError("short_long_ratio.bin_size must be a multiple of count_bin_size")
 
