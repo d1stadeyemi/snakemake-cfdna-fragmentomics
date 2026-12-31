@@ -66,6 +66,13 @@ else:
     POOLS = {}
 UNITS = {s: [s] for s in NUC["samples"] if s in SAMPLES} | POOLS
 
+# ---- samples of the comparison between healthy and cancer --------------------
+GROUPS = FEATURES["group_comparison"]
+COHORT = [s for s in COMPARED if samples.loc[s, "study"] == GROUPS["study"]
+          and samples.loc[s, "cancer_type"] in ("none", GROUPS["cancer_type"])]
+if samples.loc[COHORT, "condition"].value_counts().reindex(["healthy", "cancer"], fill_value=0).min() < GROUPS["min_group"]:
+    COHORT = []  # the small test run holds no such groups
+
 # ---- transcription factor datasets -------------------------------------------
 tf_datasets = pd.read_csv(config["resources"]["tf_datasets"], sep="\t", dtype=str)
 validate(tf_datasets, schema="../schemas/tf_datasets.schema.yaml")
@@ -159,3 +166,8 @@ def gene_start_outputs():
 
 def factor_site_outputs():
     return [f"{RESULTS}/factor_sites/{n}" for n in ["factor_sites.tsv", "summary.txt", "factor_sites.png"]]
+
+
+def group_outputs():
+    names = ["survival.tsv", "samples.tsv", "summary.txt", "survival.png", "samples.png"]
+    return [f"{RESULTS}/groups/{n}" for n in names] if COHORT else []

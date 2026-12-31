@@ -119,4 +119,21 @@ properties:
       block: {type: integer, minimum: 100000}
       rounds: {type: integer, minimum: 100}
     required: [blood, most_tissues, breast, centre, min_gene_distance, min_blood_distance, max_sites, background_per_site, gc_centre, gc_width, clear_centre, min_mappable, typical_length, block, rounds]
-required: [min_mapq, count_bin_size, fragment_length, nucleosomes, gc_correction, short_long_ratio, wps, profiles, gene_starts, transcription_factors, factor_sites]
+  group_comparison:
+    type: object
+    additionalProperties: false
+    properties:
+      study: {type: string}
+      cancer_type: {type: string}
+      sex: {type: string, enum: [F, M]}
+      min_group: {type: integer, minimum: 3}
+      technical: {$ref: "#/$defs/names"}
+      ambiguous: {$ref: "#/$defs/names"}
+      gc_batch: {type: number, exclusiveMinimum: 0, maximum: 1}
+      unusual: {type: number, minimum: 1}
+      random_rounds: {type: integer, minimum: 100}
+      share_kept: {type: number, minimum: 0, maximum: 1}
+      bin_size: {type: integer, minimum: 1000000}
+      long_fragment: {type: integer, minimum: 200}
+    required: [study, cancer_type, sex, min_group, technical, ambiguous, gc_batch, unusual, random_rounds, share_kept, bin_size, long_fragment]
+required: [min_mapq, count_bin_size, fragment_length, nucleosomes, gc_correction, short_long_ratio, wps, profiles, gene_starts, transcription_factors, factor_sites, group_comparison]

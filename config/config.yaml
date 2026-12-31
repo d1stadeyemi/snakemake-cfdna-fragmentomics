@@ -7,8 +7,8 @@ sample_subset: []          # empty = use every sample in the sheet
 # Left out whenever groups are compared, with the reason. They are still
 # processed, and shown on their own where useful.
 exclude_from_comparisons:
-  CGH14: separate batch (peak at 153 bp, very strong 10 bp pattern, deeper than the rest)
-  CGH15: separate batch (peak at 153 bp, very strong 10 bp pattern, deeper than the rest)
+  CGH14: DNA cut from lymphocytes with a nuclease, not plasma (Supplementary Table 1)
+  CGH15: DNA cut from lymphocytes with a nuclease, not plasma (Supplementary Table 1)
   IC35: half as many fragments on GRCh38 as on GRCh37
   IC37: half as many fragments on GRCh38 as on GRCh37
   IH01: a fifth more fragments on GRCh38 than on GRCh37
@@ -33,6 +33,10 @@ resources:
   # GTEx v10, median expression per tissue (open access). MD5 as published.
   expression_url: https://storage.googleapis.com/adult-gtex/bulk-gex/v10/rna-seq/GTEx_Analysis_v10_RNASeQCv2.4.2_gene_median_tpm.gct.gz
   expression_md5: 13dfdd0cb73c5899cd0b102aee5ee6c3
+  # Supplementary tables of Cristiano et al. 2019 (sex, age and sample type). If the
+  # download is refused, use file:// with the full path of a copy saved by hand.
+  clinical_url: https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-019-1272-6/MediaObjects/41586_2019_1272_MOESM2_ESM.xlsx
+  clinical_sha256: 80ed130cf26e153efc825cdc922bd7e1a632f078b55ff6d37f2bdfccf673c4c5
   # Region lists distributed with Griffin, at a fixed commit.
   regions_url: https://raw.githubusercontent.com/adoebley/Griffin/b624c7a2ea7b8758b6eebd424066c815bfeece61/Ref
   tf_datasets: config/tf_datasets.tsv

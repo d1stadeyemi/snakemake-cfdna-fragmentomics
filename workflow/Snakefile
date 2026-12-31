@@ -28,6 +28,7 @@ include: "rules/gc_bias.smk"
 include: "rules/nucleosomes.smk"
 include: "rules/gene_starts.smk"
 include: "rules/factor_sites.smk"
+include: "rules/groups.smk"
 
 
 # Each stage appends its final outputs here.
@@ -41,3 +42,4 @@ rule all:
         nucleosome_outputs(),
         gene_start_outputs(),
         factor_site_outputs(),
+        group_outputs(),

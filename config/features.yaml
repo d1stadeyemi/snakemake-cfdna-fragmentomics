@@ -85,3 +85,19 @@ factor_sites:
   typical_length: 167            # used to correct for unmappable bases in the flanks
   block: 1000000                 # stretches of the genome drawn in the bootstrap
   rounds: 1000
+
+# Healthy against breast cancer, and what technical differences explain.
+# The rules were fixed in docs/analysis_plan.md before the comparison was made.
+group_comparison:
+  study: cristiano2019
+  cancer_type: breast
+  sex: F                         # all breast cancer patients are women
+  min_group: 10                  # no comparison with fewer samples per group
+  technical: [gc60_vs_gc40, gc25_vs_gc40, low_mapq]
+  ambiguous: [median_length, mononucleosome, period_amplitude]  # handling or tumour DNA
+  gc_batch: 0.25                 # fragments at 25% GC relative to 40%; below this: GC batch
+  unusual: 5                     # robust standard deviations from the healthy median
+  random_rounds: 1000            # random groups of healthy samples
+  share_kept: 0.5                # a surviving difference keeps this share of its raw size
+  bin_size: 5000000              # copy number
+  long_fragment: 250             # DNA from burst cells has more fragments above this

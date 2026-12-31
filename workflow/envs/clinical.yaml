@@ -1,0 +1,8 @@
+# Reading the supplementary tables (Excel) of Cristiano et al. 2019.
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - pandas=2
+  - openpyxl=3

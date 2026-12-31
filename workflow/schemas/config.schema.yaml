@@ -51,13 +51,15 @@ properties:
       regions_url: {type: string, pattern: "^https://"}
       expression_url: {type: string, pattern: "^https://"}
       expression_md5: {type: string, pattern: "^[0-9a-f]{32}$"}
+      clinical_url: {type: string, pattern: "^(https|file)://"}
+      clinical_sha256: {type: string, pattern: "^[0-9a-f]{64}$"}
       tf_datasets: {type: string}
       tf_min_datasets:
         type: integer
         minimum: 1
         description: Keep a binding site only if this many datasets contain it.
       checksums: {type: string}
-    required: [genome_url, genes_url, regions_url, expression_url, expression_md5, tf_datasets, tf_min_datasets, checksums]
+    required: [genome_url, genes_url, regions_url, expression_url, expression_md5, clinical_url, clinical_sha256, tf_datasets, tf_min_datasets, checksums]
   sample_checks:
     type: object
     additionalProperties: false

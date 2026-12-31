@@ -49,6 +49,8 @@ def check_features(features: Mapping[str, Any]) -> None:
         raise SettingsError("factor_sites.clear_centre must cover the fragments counted at the centre")
     if sites["gc_centre"] >= window["outer"]:
         raise SettingsError("factor_sites.gc_centre must stay within profiles.outer")
+    if features["group_comparison"]["bin_size"] % features["count_bin_size"]:
+        raise SettingsError("group_comparison.bin_size must be a multiple of count_bin_size")
     if features["short_long_ratio"]["bin_size"] % features["count_bin_size"]:
         raise SettingsError("short_long_ratio.bin_size must be a multiple of count_bin_size")
 

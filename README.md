@@ -13,7 +13,8 @@ and sequencing is biased by GC content. This project separates the two effects.
 This is a reanalysis and methods evaluation on public data, not a new method.
 The repository currently downloads and checks all data and measures fragment
 quality, GC bias, nucleosome positions, and coverage at gene starts and at
-transcription factor binding sites. Healthy and cancer samples are not compared yet.
+transcription factor binding sites. It then compares healthy and breast cancer
+samples and follows every difference through each correction.
 
 ## Run it
 
@@ -48,6 +49,8 @@ Any other argument goes to Snakemake, for example `./run.sh test -n` for a dry r
 | `results/<run>/nucleosomes/` | nucleosome calls, their spacing, and profiles at CTCF sites, with controls |
 | `results/<run>/gene_starts/` | coverage at gene starts by expression, and what survives GC control |
 | `results/<run>/factor_sites/` | coverage at transcription factor sites, compared with background sites of equal GC |
+| `results/<run>/groups/` | healthy against breast cancer at every correction step, and what else separates samples (full run only) |
+| `docs/analysis_plan.md` | rules of that comparison, fixed before it was made, with later changes |
 | `results/<run>/inventory/` | downloaded files, sample flags and site counts; start with `summary.txt` |
 
 Misspelled or unknown settings stop the run with a message naming the key.
@@ -58,6 +61,7 @@ Misspelled or unknown settings stop the run with a message naming the key.
 |---|---|
 | Plasma fragments, deeply sequenced samples | Snyder et al. 2016 (GEO GSE71378), through FinaleDB |
 | Plasma fragments, breast cancer and healthy cohort | Cristiano et al. 2019, through FinaleDB |
+| Sex, age and sample type of each donor | supplementary tables of Cristiano et al. 2019 |
 | Genome | GRCh38 analysis set without ALT contigs, NCBI |
 | Gene starts | GENCODE 50, one canonical start per protein-coding gene |
 | Gene expression in blood | GTEx v10, median TPM of whole blood |
@@ -112,6 +116,15 @@ factors or CTCF. Confidence intervals come from redrawing 1 Mb stretches of the
 genome, since nearby sites share fragments. As a negative control, a second
 background set is tested as if it were a factor. A dip shows that the sites are
 open in the cells that shed the DNA; it does not prove that the factor is bound.
+
+**Healthy against cancer.** Breast cancer patients are compared with healthy women,
+one sample per person. Each difference is reported raw, after GC correction,
+beyond a background of equal GC, at equal depth, after adjustment for technical
+differences, and without unusual samples. Two comparisons among healthy people
+show what to expect without disease: random groups, and a group of samples with a
+different GC bias. The study does not state how samples were divided over
+laboratory batches, so a surviving difference is consistent with an effect of
+cancer but does not prove one.
 
 **Samples left out of comparisons** are listed with reasons in
 `config/config.yaml`.

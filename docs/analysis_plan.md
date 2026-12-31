@@ -96,4 +96,23 @@ consistent with a disease effect, not proof of one.
 
 ## Changes to this plan
 
-None so far.
+All made on December 31, 2026, after reading the supplementary tables of
+Cristiano et al. 2019 and before any test of healthy against breast cancer
+samples.
+
+1. **Women only.** All breast cancer patients are women, but 81 of the healthy
+   plasma samples listed come from men. Healthy men are left out of the
+   comparison. The healthy women and the patients have similar ages (median 53
+   and 54).
+2. **One sample per donor.** The table lists 16 technical replicates among the
+   healthy samples. Treating them as separate people would overstate the
+   evidence, so only the deepest sample of each donor is compared. Donors
+   prepared twice are used to measure how repeatable each measurement is.
+3. **CGH14 and CGH15 are not plasma.** They were first described here as a
+   separate batch. The table lists them as lymphocytes, whose DNA the study cut
+   with a nuclease. They stay left out, now for the right reason.
+4. **The technical comparison stops at step 4.** The GC batch is defined by one of
+   the covariates of step 5, so adjusting it for that covariate has no meaning.
+5. **Likeness of copy number patterns.** The published chromosome arm scores show
+   that the eight unusual samples share one pattern. Changes in a tumour differ
+   between patients, so the likeness of the patterns is now reported.
