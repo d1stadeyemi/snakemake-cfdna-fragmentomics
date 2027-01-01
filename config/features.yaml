@@ -100,4 +100,4 @@ group_comparison:
   random_rounds: 1000            # random groups of healthy samples
   share_kept: 0.5                # a surviving difference keeps this share of its raw size
   bin_size: 5000000              # copy number
-  long_fragment: [201, 240]      # files are cut off at different lengths, from about 250 bp
+  long_fragment: [201, 230]      # files are cut off at different lengths, the shortest at 231 bp

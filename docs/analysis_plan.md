@@ -120,8 +120,8 @@ samples.
 Made after the results were known:
 
 6. **Long fragments.** The planned share of fragments above 250 bp could not be
-   used. The public files are cut off at different lengths, in some at 249 bp, so
-   longer fragments are missing. The share between 201 and 240 bp is reported
+   used. The public files are cut off at different lengths, from 231 to 287 bp, so
+   longer fragments are missing. The share between 201 and 230 bp is reported
    instead. It is a weaker test, and it does not enter any verdict.
 
 The rules for a surviving difference were not changed. Two weaknesses of these

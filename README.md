@@ -85,7 +85,7 @@ The rules were written down before the comparison was made
   may hold little tumour DNA.
 - Differences below about 0.4 standard deviations would often be missed.
 - The public files hold no fragments beyond a length that differs between samples,
-  from about 250 bp. Contamination with DNA from burst blood cells, which adds
+  from 231 to 287 bp in this cohort. Contamination with DNA from burst blood cells, which adds
   long fragments, can therefore not be tested properly.
 
 ## Run it
