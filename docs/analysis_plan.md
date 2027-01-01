@@ -116,3 +116,16 @@ samples.
 5. **Likeness of copy number patterns.** The published chromosome arm scores show
    that the eight unusual samples share one pattern. Changes in a tumour differ
    between patients, so the likeness of the patterns is now reported.
+
+Made after the results were known:
+
+6. **Long fragments.** The planned share of fragments above 250 bp could not be
+   used. The public files are cut off at different lengths, in some at 249 bp, so
+   longer fragments are missing. The share between 201 and 240 bp is reported
+   instead. It is a weaker test, and it does not enter any verdict.
+
+The rules for a surviving difference were not changed. Two weaknesses of these
+rules only became clear with the results: they do not ask whether a difference has
+the direction expected for tumour DNA, and keeping half of the raw size is easier
+for a difference that was small to begin with. The README reports the verdicts
+as planned and discusses both points.

@@ -41,15 +41,20 @@ with open(snakemake.log[0], "w") as log:
     shown = {"gc60_vs_gc40", "low_mapq", "median_length", "period_amplitude"}  # traits in the figure
     for c in sorted({*cfg["technical"], *cfg["ambiguous"], *shown} - {"gc25_vs_gc40"}):
         table[c] = gc[c] if c in gc else qc[c]
-    lengths = {}
+    lengths, longest = {}, {}
     for path in inp.lengths:
         t = pd.read_csv(path, sep="\t")
-        lengths[path.split("/")[-1].split(".")[0]] = t.loc[t["length"] > cfg["long_fragment"], "used"].sum() / t["used"].sum()
-    table["long_fragments"] = pd.Series(lengths)
+        name = path.split("/")[-1].split(".")[0]
+        lengths[name] = t.loc[t["length"].between(*cfg["long_fragment"]), "used"].sum() / t["used"].sum()
+        longest[name] = t.loc[t["used"] > 0, "length"].max()
+    table["long_fragments"], table["longest"] = pd.Series(lengths), pd.Series(longest)
     table["gc_batch"] = table["gc25_vs_gc40"] < cfg["gc_batch"]
     needed = [*cfg["technical"], *cfg["ambiguous"], "fragments_used"]
     if table[needed].isna().any().any():
         raise ValueError(f"missing covariates:\n{table[needed].isna().sum()}")
+
+    if (table["longest"] < cfg["long_fragment"][1]).any():
+        print(f"WARNING: {int((table['longest'] < cfg['long_fragment'][1]).sum())} files end below {cfg['long_fragment'][1]} bp")
 
     # ---- the nine measurements at every step
     factors = pd.read_csv(inp.factors, sep="\t")
@@ -217,17 +222,21 @@ with open(snakemake.log[0], "w") as log:
         fh.write(f"Unusual samples (over {cfg['unusual']} robust standard deviations from the healthy median): "
                  f"{n(main['unusual'].to_numpy())}\n")
         columns = ["furthest", "distance", "stage", "dna_per_ml", "mean_coverage", "median_length", "long_fragments",
-                   "copy_number", "copy_number_vs_gc"]
+                   "longest", "copy_number", "copy_number_vs_gc"]
         view = pd.concat([table, values["beyond_background"][["gene_starts", "CTCF"]]], axis=1)
         view = view[view["compared"]]
         if view["unusual"].any():
             fh.write(view[view["unusual"]].sort_values("distance", ascending=False)[
                 ["condition", "gene_starts", "CTCF", *columns]].reset_index().to_string(
                 index=False, float_format=lambda x: f"{x:.3f}") + "\n")
-        numeric = ["gene_starts", "CTCF", "dna_per_ml", "mean_coverage", "median_length", "long_fragments", "copy_number",
+        numeric = ["gene_starts", "CTCF", "dna_per_ml", "mean_coverage", "median_length", "long_fragments", "longest", "copy_number",
                    "copy_number_vs_gc"]
         rest = view[~view["unusual"]].groupby("condition")[numeric].median().reset_index()
         fh.write("Medians of the other samples\n" + rest.to_string(index=False, float_format=lambda x: f"{x:.3f}") + "\n")
+        low, high = cfg["long_fragment"]
+        fh.write(f"long_fragments: share between {low} and {high} bp; DNA from burst blood cells would raise it, but so can other causes\n"
+                 f"longest: longest fragment in the file; the files are cut off at different lengths "
+                 f"({int(table['longest'].min())} to {int(table['longest'].max())} bp), so nothing is measured beyond {high} bp\n")
         fh.write("copy_number: size of copy number differences in large bins (about 1 = like healthy samples)\n"
                  "copy_number_vs_gc: their correlation with the GC content of the bins\n")
         fh.write(f"Likeness of the copy number patterns (median correlation between two samples): "

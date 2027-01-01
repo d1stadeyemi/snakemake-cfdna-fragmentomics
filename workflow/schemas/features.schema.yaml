@@ -134,6 +134,6 @@ properties:
       random_rounds: {type: integer, minimum: 100}
       share_kept: {type: number, minimum: 0, maximum: 1}
       bin_size: {type: integer, minimum: 1000000}
-      long_fragment: {type: integer, minimum: 200}
+      long_fragment: {$ref: "#/$defs/range"}
     required: [study, cancer_type, sex, min_group, technical, ambiguous, gc_batch, unusual, random_rounds, share_kept, bin_size, long_fragment]
 required: [min_mapq, count_bin_size, fragment_length, nucleosomes, gc_correction, short_long_ratio, wps, profiles, gene_starts, transcription_factors, factor_sites, group_comparison]

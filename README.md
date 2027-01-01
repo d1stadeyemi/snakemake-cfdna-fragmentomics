@@ -11,10 +11,82 @@ as promoters and transcription factor binding sites, are rich in G and C bases,
 and sequencing is biased by GC content. This project separates the two effects.
 
 This is a reanalysis and methods evaluation on public data, not a new method.
-The repository currently downloads and checks all data and measures fragment
-quality, GC bias, nucleosome positions, and coverage at gene starts and at
-transcription factor binding sites. It then compares healthy and breast cancer
-samples and follows every difference through each correction.
+
+## Results
+
+**Chromatin state can be recovered from fragmentation. A cancer signal mostly
+cannot: nearly all of the difference between healthy and breast cancer samples
+shrinks or becomes uninterpretable once technical explanations are checked.**
+
+![Difference between breast cancer and healthy samples after each correction](docs/figures/survival.png)
+
+*Nine measurements in 54 women with breast cancer and 163 healthy women. Orange:
+cancer minus healthy, with 95% confidence intervals. Grey: one group of healthy
+samples with a different GC bias minus all other healthy samples, a purely
+technical comparison. Shaded: 95% of differences between random groups of healthy
+women. "Typical samples" leaves out 12 unusual samples and the group with a
+different GC bias.*
+
+### What fragmentation shows about chromatin
+
+- **Nucleosome positions.** Nucleosomes in pooled samples lie 185 bp apart, as
+  reported by Snyder et al. After moving each fragment at random, this drops to
+  169 bp. Regular waves beside CTCF sites are more than ten times higher than in
+  that control.
+- **Active genes.** In healthy samples of the breast cancer cohort, GC-corrected
+  coverage at the gene start dips by 4% for silent genes and by 55% for highly expressed genes.
+  The difference between the two groups is 0.50 raw and 0.47 after GC correction
+  between genes of equal GC content.
+- **Transcription factors.** Sites of CTCF, RUNX1, SPI1 and CEBPB dip by 70%, 21%,
+  15% and 11% beyond background sites of equal GC content. Sites of the breast
+  factors FOXA1, ESR1 and GRHL2 do not dip in healthy plasma. GATA1 was expected
+  to show a dip, and did not.
+- **GC bias can hide a signal as well as create one.** At SPI1 sites the raw dip is
+  9%, and 15% after correction. At the background sites, GC bias creates a false
+  peak in one study and a false dip in a sample of the other, so raw values
+  cannot be compared between studies.
+
+![Coverage at gene starts by expression, before and after GC correction](docs/figures/gene_starts.png)
+
+### What remains of the difference in cancer
+
+The rules were written down before the comparison was made
+([analysis plan](docs/analysis_plan.md)).
+
+- **All nine raw differences are large,** between 0.6 and 2.5 standard deviations of
+  the healthy samples. Six of them fail the rules.
+- **Twelve of the 54 cancer samples drive much of the difference,** and none of the
+  163 healthy samples looks like them. Their nucleosome signal is weaker
+  everywhere, including at CTCF sites. Their copy number patterns resemble each
+  other (median correlation 0.59, against 0.06 between the other cancer samples).
+  Tumours of different patients should not share one pattern, so tumour DNA is
+  unlikely to be the main cause. Whether the cause is sample handling or biology
+  cannot be settled with these data. A classifier could use these samples to
+  separate the groups without detecting any tumour DNA.
+- **Three differences pass the rules, at FOXA1, ESR1 and GRHL2 sites, but they are
+  not evidence of a tumour signal.** DNA from a breast tumour should deepen the
+  dip at these sites, and in patients it is weaker. The three measurements are
+  also not repeatable: two preparations from one donor differ as much as two
+  donors do, so differences in preparation could explain the result.
+- **GC correction often removes technical differences, but not always.** Healthy
+  samples with a different GC bias differ from other healthy samples by 1.3
+  standard deviations at RUNX1 sites and 1.4 at GRHL2 sites. After correction and
+  comparison with background sites, 0.3 and 0.2 remain. At GATA1 sites the
+  difference grew instead, from 0.4 to 0.9.
+
+![Main patterns between samples, what they follow, and the unusual samples](docs/figures/samples.png)
+
+### Limits
+
+- The breast cancer comparison rests on one study. We found no record of how
+  samples were divided over laboratory batches, and its healthy plasma came from
+  several institutions.
+- Most patients had stage II or III disease and none had stage IV, so their plasma
+  may hold little tumour DNA.
+- Differences below about 0.4 standard deviations would often be missed.
+- The public files hold no fragments beyond a length that differs between samples,
+  from about 250 bp. Contamination with DNA from burst blood cells, which adds
+  long fragments, can therefore not be tested properly.
 
 ## Run it
 
@@ -122,7 +194,7 @@ one sample per person. Each difference is reported raw, after GC correction,
 beyond a background of equal GC, at equal depth, after adjustment for technical
 differences, and without unusual samples. Two comparisons among healthy people
 show what to expect without disease: random groups, and a group of samples with a
-different GC bias. The study does not state how samples were divided over
+different GC bias. We found no record of how samples were divided over
 laboratory batches, so a surviving difference is consistent with an effect of
 cancer but does not prove one.
 
@@ -137,12 +209,10 @@ cancer but does not prove one.
   fragmentation patterns. Bioinformatics, 2020. doi:10.1093/bioinformatics/btaa999
 - Cristiano S et al. Genome-wide cell-free DNA fragmentation in patients with
   cancer. Nature, 2019. doi:10.1038/s41586-019-1272-6
-
 - Doebley AL et al. A framework for clinical cancer subtyping from nucleosome
   profiling of cell-free DNA. Nature Communications, 2022.
   doi:10.1038/s41467-022-35076-w
 - UniBind (unibind.uio.no), GENCODE (gencodegenes.org).
-
 - Ulz P et al. Inferring expressed genes by whole-genome sequencing of plasma
   DNA. Nature Genetics, 2016. doi:10.1038/ng.3648
 - Ulz P et al. Inference of transcription factor binding from cell-free DNA enables
