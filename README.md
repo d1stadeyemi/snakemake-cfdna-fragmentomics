@@ -14,9 +14,9 @@ This is a reanalysis and methods evaluation on public data, not a new method.
 
 ## Results
 
-**Chromatin state can be recovered from fragmentation. A cancer signal mostly
-cannot: nearly all of the difference between healthy and breast cancer samples
-shrinks or becomes uninterpretable once technical explanations are checked.**
+**Chromatin state can be recovered from fragmentation. The differences between
+healthy and breast cancer samples shrink strongly once technical explanations are
+checked, and what remains cannot be attributed to tumour DNA with these data.**
 
 ![Difference between breast cancer and healthy samples after each correction](docs/figures/survival.png)
 
@@ -63,6 +63,13 @@ The rules were written down before the comparison was made
   unlikely to be the main cause. Whether the cause is sample handling or biology
   cannot be settled with these data. A classifier could use these samples to
   separate the groups without detecting any tumour DNA.
+- **Smaller differences remain.** Without the unusual samples, the nine
+  differences are between 0.2 and 0.8 standard deviations, all toward a weaker
+  signal in patients. At RUNX1, CEBPB, CTCF and ESR1 sites the confidence interval
+  still excludes zero. Tumour DNA could weaken the signal of blood factors, but it
+  should not weaken CTCF sites, which are bound in most tissues, or breast factor
+  sites. A general difference in DNA quality or handling would explain all of
+  them, so the cause remains open.
 - **Three differences pass the rules, at FOXA1, ESR1 and GRHL2 sites, but they are
   not evidence of a tumour signal.** DNA from a breast tumour should deepen the
   dip at these sites, and in patients it is weaker. The three measurements are
@@ -219,6 +226,17 @@ cancer but does not prove one.
   tumor subtype prediction and early detection. Nature Communications, 2019.
   doi:10.1038/s41467-019-12714-4
 - GTEx Consortium, analysis release v10 (gtexportal.org).
+
+## Author
+
+Muhammad Ajagbe, PhD student in Genome Science and Technology, University of
+Tennessee, Knoxville.
+[LinkedIn](https://www.linkedin.com/in/muhammadajagbe) |
+[GitHub](https://github.com/d1stadeyemi) |
+[ORCID](https://orcid.org/0009-0005-5232-4132)
+
+Questions and corrections are welcome as
+[issues](https://github.com/d1stadeyemi/snakemake-cfdna-fragmentomics/issues).
 
 ## License
 
