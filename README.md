@@ -14,9 +14,14 @@ This is a reanalysis and methods evaluation on public data, not a new method.
 
 ## Results
 
-**Chromatin state can be recovered from fragmentation. The differences between
-healthy and breast cancer samples shrink strongly once technical explanations are
-checked, and what remains cannot be attributed to tumour DNA with these data.**
+**1. Chromatin state can be recovered.** Nucleosome positions, gene activity and
+the binding sites of blood transcription factors leave clear marks in healthy
+plasma, and these marks survive correction for GC bias.
+
+**2. A breast cancer signal cannot be claimed.** All nine measurements differ
+between healthy and breast cancer samples in the raw data. The differences shrink
+strongly once technical explanations are checked, and what remains cannot be
+attributed to tumour DNA with these data.
 
 ![Difference between breast cancer and healthy samples after each correction](docs/figures/survival.png)
 
@@ -34,7 +39,8 @@ different GC bias.*
   169 bp. Regular waves beside CTCF sites are more than ten times higher than in
   that control.
 - **Active genes.** In healthy samples of the breast cancer cohort, GC-corrected
-  coverage at the gene start dips by 4% for silent genes and by 55% for highly expressed genes.
+  coverage at the gene start dips by 4% for silent genes and by 55% for highly
+  expressed genes.
   The difference between the two groups is 0.50 raw and 0.47 after GC correction
   between genes of equal GC content.
 - **Transcription factors.** Sites of CTCF, RUNX1, SPI1 and CEBPB dip by 70%, 21%,
@@ -83,17 +89,36 @@ The rules were written down before the comparison was made
 
 ![Main patterns between samples, what they follow, and the unusual samples](docs/figures/samples.png)
 
+### Do the corrections remove real signal?
+
+- **Known signals survive them.** In healthy samples, the dip stays the same at
+  CTCF sites (68% raw, 70% corrected), grows at SPI1 sites (9% to 15%), and the
+  difference between active and silent genes barely changes (0.50 to 0.47).
+- **Planted signals are recovered.** The tests add known dips and known GC bias to
+  simulated data. The dips are found again and the bias is removed.
+- **A possible tumour signal remains where tumour DNA is expected.** Snyder et al.
+  chose their five cancer samples from patients with stage IV disease for signs of
+  a high share of tumour DNA. After all corrections, the dip at FOXA1 sites is 2%
+  to 5% in these five samples and between -2% and 1% in the four healthy ones.
+  FOXA1 is active in many epithelial tissues. This is supporting evidence, not
+  proof: all five cancers are single-stranded libraries, only one healthy sample
+  is known to be (1%), and three of the nine samples are flagged because their
+  fragment counts differ between genome builds.
+- **What this does not show** is how little tumour DNA would be enough. The breast
+  cancer cohort is mostly stage II and III and sequenced at low depth, so a real
+  but small signal could have been missed.
+
 ### Limits
 
 - The breast cancer comparison rests on one study. We found no record of how
   samples were divided over laboratory batches, and its healthy plasma came from
   several institutions.
-- Most patients had stage II or III disease and none had stage IV, so their plasma
-  may hold little tumour DNA.
+- No breast cancer patient had stage IV disease, so their plasma may hold little
+  tumour DNA.
 - Differences below about 0.4 standard deviations would often be missed.
 - The public files hold no fragments beyond a length that differs between samples,
-  from 231 to 287 bp in this cohort. Contamination with DNA from burst blood cells, which adds
-  long fragments, can therefore not be tested properly.
+  from 231 to 287 bp in this cohort. Contamination with DNA from burst blood
+  cells, which adds long fragments, can therefore not be tested properly.
 
 ## Run it
 
